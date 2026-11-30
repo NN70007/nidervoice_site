@@ -218,12 +218,36 @@ function sansPonctuationDuModele(t) {
   return e.replace(/\u0001/g, ",").replace(/\u0002/g, ".").replace(/\s+/g, " ").trim();
 }
 
+/** Mots après lesquels « 2. » est un chiffre suivi d'un point dicté, pas « deux points » (même liste que medical_text). */
+const APRES_CHIFFRE = new Set(["de", "d'", "avec", "sans", "et", "ou", "a", "en", "par", "sur", "entre", "note", "notent",
+  "visualise", "voit", "existe", "persiste", "persistent", "retrouve", "presence", "mesure", "objective", "birads", "rads",
+  "acr", "stade", "grade", "type", "classe", "score", "niveau", "degre", "fazekas", "bosniak", "tirads", "lirads", "pirads",
+  "orads", "kellgren", "tonnis"]);
+const simple = (m) => m.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-‐]/g, "").replace(/’/g, "'").toLowerCase();
+const A_LA_LIGNE = "(?=\\s*[àÀaA]\\s+la\\s+ligne)";
+
+/**
+ * Formes que le modèle écrit pour les commandes dictées, ramenées à la commande (constaté sur Vox Caladrii P5b/P5c) :
+ * « 2. À la ligne » et « de points à la ligne » → « deux points à la ligne » ; « Paragraphie », « Paragraf », et
+ * « Paragraphes » dicté seul → « paragraphe » ; « nouveau, paragraphe » → « nouveau paragraphe » ; jeton « <unk> » retiré.
+ * Après une classification (« BI-RADS 2. À la ligne »), « 2. » reste un chiffre suivi d'un point.
+ */
+function commandesDuModele(t) {
+  let e = t.replace(/<unk>/g, " ");
+  e = e.replace(new RegExp("(^|[^\\p{L}\\p{N},.])((?:[\\p{L}'’-]+\\s+)?)2\\s*\\." + A_LA_LIGNE, "gu"),
+    (_, bord, mot) => bord + mot + (APRES_CHIFFRE.has(simple(mot.trim())) ? "2 point" : "2 points"));
+  e = e.replace(new RegExp("(^|\\s)[dD]e\\s+points?" + A_LA_LIGNE, "gu"), "$1deux points");
+  e = e.replace(/(^|[^\p{L}])[pP]aragra(?:phie|ph|f)(?!\p{L})/gu, "$1paragraphe");
+  e = e.replace(/^\s*[pP]aragraphes\s*[.,]?\s*$/u, "paragraphe"); // pluriel seulement quand le mot est dicté seul
+  return e.replace(/(^|[^\p{L}])([nN]ouveau)\s*,\s*(paragraphe)/gu, "$1$2 $3");
+}
+
 async function reconnaitre(son) {
   if (son.length < TAUX * 0.3) return "";
   const r = son.length > TAUX * 25
     ? await modele.transcribeLongAudio(son, TAUX, {})
     : await modele.transcribe(son, TAUX, { enableProfiling: false });
-  return sansPonctuationDuModele((r.utterance_text || r.text || "").trim());
+  return sansPonctuationDuModele(commandesDuModele((r.utterance_text || r.text || "").trim()));
 }
 
 /* ---------- Micro et découpage aux pauses ---------- */
