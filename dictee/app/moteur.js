@@ -224,19 +224,22 @@ const APRES_CHIFFRE = new Set(["de", "d'", "avec", "sans", "et", "ou", "a", "en"
   "acr", "stade", "grade", "type", "classe", "score", "niveau", "degre", "fazekas", "bosniak", "tirads", "lirads", "pirads",
   "orads", "kellgren", "tonnis"]);
 const simple = (m) => m.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-‐]/g, "").replace(/’/g, "'").toLowerCase();
-const A_LA_LIGNE = "(?=\\s*[àÀaA]\\s+la\\s+ligne)";
+// « deux points » tel que le modèle l'écrit, puis « à la ligne » et ses déformations (une virgule ou un point peut s'intercaler)
+const DEUX_POINTS = "(?:(?:2|[dD]eux|[dD]e)\\s*-?\\s*[pP]oints?|2\\s*[.:,]|:)";
+const A_LA_LIGNE = "\\s*[,.]?\\s*(?:[àÀaA]\\s*la\\s*lignes?|[àÀaA]\\s*la\\s*line|[àÀaA]\\s*l['’]\\s*alignes?|[aA]laligne)(?!\\p{L})";
 
 /**
  * Formes que le modèle écrit pour les commandes dictées, ramenées à la commande (constaté sur Vox Caladrii P5b/P5c) :
- * « 2. À la ligne » et « de points à la ligne » → « deux points à la ligne » ; « Paragraphie », « Paragraf », et
+ * « 2. À la ligne », « 2 point à la ligne », « de points, à la ligne », « : à la ligne », « à l'aligne »… →
+ * « deux points à la ligne » ; « Paragraphie », « Paragraf », et
  * « Paragraphes » dicté seul → « paragraphe » ; « nouveau, paragraphe » → « nouveau paragraphe » ; jeton « <unk> » retiré.
  * Après une classification (« BI-RADS 2. À la ligne »), « 2. » reste un chiffre suivi d'un point.
  */
 function commandesDuModele(t) {
-  let e = t.replace(/<unk>/g, " ");
-  e = e.replace(new RegExp("(^|[^\\p{L}\\p{N},.])((?:[\\p{L}'’-]+\\s+)?)2\\s*\\." + A_LA_LIGNE, "gu"),
-    (_, bord, mot) => bord + mot + (APRES_CHIFFRE.has(simple(mot.trim())) ? "2 point" : "2 points"));
-  e = e.replace(new RegExp("(^|\\s)[dD]e\\s+points?" + A_LA_LIGNE, "gu"), "$1deux points");
+  let e = t.replace(/<unk>/g, " ").replace(/(\S):/g, "$1 :"); // « Conclusion: » → « Conclusion : »
+  e = e.replace(new RegExp("(^|[^\\p{L}\\p{N},.:])((?:[\\p{L}'’-]+[\\s,]+)?)(" + DEUX_POINTS + ")" + A_LA_LIGNE, "gu"),
+    (_, bord, mot, dp) => bord + mot + (/\d/.test(dp) && APRES_CHIFFRE.has(simple(mot.replace(/[\s,]+$/, "")))
+      ? "2 point à la ligne" : "deux points à la ligne"));
   e = e.replace(/(^|[^\p{L}])[pP]aragra(?:phie|ph|f)(?!\p{L})/gu, "$1paragraphe");
   e = e.replace(/^\s*[pP]aragraphes\s*[.,]?\s*$/u, "paragraphe"); // pluriel seulement quand le mot est dicté seul
   return e.replace(/(^|[^\p{L}])([nN]ouveau)\s*,\s*(paragraphe)/gu, "$1$2 $3");
