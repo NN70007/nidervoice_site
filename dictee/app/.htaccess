@@ -1,0 +1,7 @@
+# Code de la dictée : toujours revérifié auprès du serveur (réponse 304 si inchangé), pour qu'une correction
+# arrive dès la prochaine ouverture de la page. Remplace ici la règle générale « cache d'un an » du site.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|mjs|wasm)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

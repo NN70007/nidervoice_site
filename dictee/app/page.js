@@ -2,9 +2,9 @@
 // copier / effacer (avec annulation), fenêtres « commandes » et « réglages », mode nuit, moniteur réseau.
 // Ne fait PAS : aucun accès réseau ici (tout passe par moteur.js) ; le texte n'est enregistré nulle part.
 // Données : le texte de la feuille (dans la page seulement) ; préférences d'affichage (thème, taille) dans ce navigateur.
-import * as moteur from "./moteur.js";
-import { reseau } from "./reseau.js";
-import * as retours from "./retours.js";
+import * as moteur from "./moteur.js?v=2"; // ?v= : seulement pour sortir des anciens caches (fichiers revérifiés depuis le 30/11)
+import { reseau } from "./reseau.js?v=2";
+import * as retours from "./retours.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const feuille = $("text");
