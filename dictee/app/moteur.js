@@ -8,8 +8,8 @@
 import * as ort from "./ort/ort.wasm.min.mjs";
 import { ParakeetModel } from "./parakeet.min.js";
 
-const CACHE = "nv-modele-p5c-v1"; // à changer à chaque nouveau modèle
-const ANCIENS_CACHES = ["nv-modele-p5b-v1", "nv-modele-p5-v1", "nv-modele-p4-v1"];
+const CACHE = "nv-modele-p5d-v1"; // à changer à chaque nouveau modèle
+const ANCIENS_CACHES = ["nv-modele-p5c-v1", "nv-modele-p5b-v1", "nv-modele-p5-v1", "nv-modele-p4-v1"];
 const TAUX = 16000; // échantillons par seconde
 const PERIODE_MS = 700; // fréquence du découpage
 const SILENCE_S = 0.45; // pause qui termine un morceau
