@@ -4,7 +4,7 @@
 // du serveur de l'établissement, et aucun envoi. Le son ne quitte jamais la mémoire.
 // Ne fait PAS : aucun envoi de son ni de texte, aucune interprétation du contenu médical.
 // Données : son du micro (mémoire, effacé après chaque passage), clé du modèle (mémoire, non exportée sauf
-// pour être re-verrouillée par une nouvelle phrase dans le navigateur).
+// pour être re-verrouillée par une nouvelle phrase dans le navigateur, ou pour en dériver la clé des blocs de texte).
 import * as ort from "./ort/ort.wasm.min.mjs";
 import { ParakeetModel } from "./parakeet.min.js";
 
@@ -146,6 +146,16 @@ export async function deverrouiller(phrase, progres) {
     reduit: !self.crossOriginIsolated,
     miseEnForme: !!mise,
   };
+}
+
+/** Clé des blocs de texte, dérivée de la clé du modèle (HKDF) : elle ne sert qu'à chiffrer la liste des blocs. */
+export async function cleBlocs() {
+  const brute = new Uint8Array(await crypto.subtle.exportKey("raw", cleModele));
+  const base = await crypto.subtle.importKey("raw", brute, "HKDF", false, ["deriveKey"]);
+  brute.fill(0);
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt: octets.encode("nidervoice-blocs-v1"), info: octets.encode("blocs de texte") },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
 /** Re-verrouille la clé du modèle avec une nouvelle phrase, dans le navigateur. Renvoie le verrou (texte JSON). */

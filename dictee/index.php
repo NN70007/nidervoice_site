@@ -48,10 +48,10 @@ $icone = static fn(string $d): string => '<svg viewBox="0 0 24 24" width="20" he
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/assets/fonts/inter-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Display;font-weight:300;font-display:swap;src:url(/assets/fonts/source-serif-4-latin-300-normal.woff2) format('woff2')}
-/* Jour : papier clair, encre bleu nuit du logo. Nuit : les couleurs de nidervoice.com. */
-:root{--fond:#EEF1F5;--feuille:#FFFFFF;--barre:#FFFFFF;--encre:#17202B;--doux:#5A6777;--pale:#8995A4;--trait:#D9DFE7;--accent:#0C447C;--accent-tx:#FFFFFF;--lien:#1F5FA3;--rec:#C2362F;--ok:#2A8A5C;--alerte:#B26B00;--ombre:0 1px 2px rgba(23,32,43,.06),0 8px 24px rgba(23,32,43,.06);color-scheme:light}
-:root[data-theme=dark]{--fond:#0A0E15;--feuille:#121A27;--barre:#121A27;--encre:#E9EEF4;--doux:#9AA6B6;--pale:#6B7787;--trait:rgba(255,255,255,.10);--accent:#378ADD;--accent-tx:#FFFFFF;--lien:#8CC0F2;--rec:#E0574F;--ok:#5CC08E;--alerte:#E5B567;--ombre:none;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fond:#0A0E15;--feuille:#121A27;--barre:#121A27;--encre:#E9EEF4;--doux:#9AA6B6;--pale:#6B7787;--trait:rgba(255,255,255,.10);--accent:#378ADD;--accent-tx:#FFFFFF;--lien:#8CC0F2;--rec:#E0574F;--ok:#5CC08E;--alerte:#E5B567;--ombre:none;color-scheme:dark}}
+/* Jour : papier clair, encre bleu nuit du logo. Nuit : très sombre, sans couleur vive (le moins de lumière possible). */
+:root{--fond:#EEF1F5;--feuille:#FFFFFF;--barre:#FFFFFF;--encre:#17202B;--doux:#5A6777;--pale:#8995A4;--trait:#D9DFE7;--accent:#0C447C;--accent-tx:#FFFFFF;--accent-bord:#0C447C;--rec-tx:#FFFFFF;--toast:#17202B;--toast-tx:#EEF1F5;--vu-v:#2A8A5C;--vu-j:#C9A227;--vu-r:#C2362F;--lien:#1F5FA3;--rec:#C2362F;--ok:#2A8A5C;--alerte:#B26B00;--ombre:0 1px 2px rgba(23,32,43,.06),0 8px 24px rgba(23,32,43,.06);color-scheme:light}
+:root[data-theme=dark]{--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:none;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:none;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;color:var(--encre);background:var(--fond);-webkit-font-smoothing:antialiased}
@@ -75,7 +75,7 @@ button,input{font:inherit;color:inherit}
 .icone[aria-pressed=true] .lune,.icone[aria-pressed=false] .soleil{display:none}
 
 /* Zone de travail */
-main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:0 clamp(12px,3vw,24px) 24px}
+main{flex:1;width:100%;max-width:80rem;margin:0 auto;padding:0 clamp(12px,3vw,24px) 24px}
 .flash{background:var(--feuille);border:1px solid var(--trait);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;margin:8px 0 16px}
 .flash.erreur{border-left-color:var(--rec)}
 .carte{max-width:28rem;margin:8vh auto 0;background:var(--feuille);border:1px solid var(--trait);border-radius:16px;padding:28px;box-shadow:var(--ombre)}
@@ -84,7 +84,7 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:0 clamp(12px,3vw,24
 label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
 input[type=email],input[type=text],input[type=password]{width:100%;padding:11px 13px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);font-size:16px}
 input:focus{border-color:var(--lien);outline:none}
-.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-tx);font-weight:500;cursor:pointer;white-space:nowrap}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;border:1px solid var(--accent-bord);background:var(--accent);color:var(--accent-tx);font-weight:500;cursor:pointer;white-space:nowrap}
 .bouton.leger{background:transparent;color:var(--encre);border-color:var(--trait)}
 .bouton.leger:hover{border-color:var(--pale)}
 .bouton:disabled{opacity:.5;cursor:default}
@@ -96,23 +96,49 @@ progress{width:100%;height:6px;margin-top:16px;accent-color:var(--accent)}
 .barre{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;margin-bottom:10px;background:var(--barre);border:1px solid var(--trait);border-radius:14px;box-shadow:var(--ombre)}
 #rec{min-width:9.5rem;padding:11px 20px;border-radius:999px}
 #rec .point{width:10px;height:10px;border-radius:50%;background:currentColor}
-#rec.on{background:var(--rec);border-color:var(--rec)}
+#rec.on{background:var(--rec);border-color:var(--rec);color:var(--rec-tx)}
 #rec.on .point{border-radius:2px}
 .etat{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 #state{font-size:14.5px;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.niveau{display:flex;align-items:flex-end;gap:3px;height:20px;flex:none}
-.niveau i{display:block;width:4px;height:4px;border-radius:2px;background:var(--trait);transition:height .08s linear,background .08s}
-.niveau.on i{background:var(--rec)}
+.niveau{display:flex;align-items:center;gap:3px;height:20px;flex:none}
+.niveau i{display:block;width:7px;height:14px;border-radius:2px;background:var(--trait)}
+.niveau i.allume.v{background:var(--vu-v)}.niveau i.allume.j{background:var(--vu-j)}.niveau i.allume.r{background:var(--vu-r)}
 .actions{display:flex;gap:8px}
 kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1px solid var(--trait);color:var(--pale)}
 .bouton kbd{border-color:currentColor;color:inherit;opacity:.65}
 #apercu{min-height:1.5em;margin:0 6px 8px;font-size:14.5px;color:var(--pale);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Feuille */
-#text{display:block;width:100%;min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
+.zone{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+#text{display:block;flex:999 1 34rem;min-width:0;width:auto;min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
 #text:focus{outline:none;border-color:var(--pale)}
 #text::placeholder{color:var(--pale)}
 #errBox{margin-top:12px}
+
+/* Blocs de texte */
+#blocs{flex:1 1 16rem;max-width:22rem;min-width:0;position:sticky;top:84px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;gap:10px}
+.blocs-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.blocs-tete h2{margin:0;font-size:15px;font-weight:600}
+.bouton.petit{padding:6px 12px;font-size:14px}
+.onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
+.onglets button{height:38px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.onglets button[aria-pressed=true]{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--accent-bord)}
+.onglets span{font-weight:400;opacity:.8}
+#blocCherche{width:100%;padding:9px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--feuille);font-size:14px}
+.blocliste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.blocliste li{display:flex;align-items:stretch;gap:4px}
+.bloc{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer}
+.bloc:hover{border-color:var(--accent-bord)}
+.bloc b{font-size:15px;font-weight:600}
+.bloc span{font-size:13px;line-height:1.4;color:var(--doux);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:pre-line}
+.bloc small{font-size:12px;color:var(--pale)}.bloc small em{font-style:normal;font-weight:600;color:var(--alerte)}
+#blocEtat{margin:0;font-size:12.5px}#blocEtat.erreur{color:var(--alerte)}
+#blocForm{display:grid;gap:12px}
+#blocForm fieldset{border:0;padding:0;margin:0;display:flex;gap:18px}
+#blocForm fieldset label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
+#blocTexte{width:100%;min-height:12rem;padding:11px 13px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical}
+#blocMsg{margin:0}
+@media (max-width:900px){#blocs{max-width:none;position:static;max-height:none}}
 
 /* Fenêtres */
 dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -152,7 +178,7 @@ td.n{text-align:right;white-space:nowrap}
 .envoi{margin:14px 0 6px}
 
 /* Message temporaire */
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:12px;background:var(--encre);color:var(--fond);font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:12px;background:var(--toast);color:var(--toast-tx);font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
 #toast button{border:0;background:transparent;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 6px}
 
 /* Pied de page */
@@ -169,10 +195,9 @@ td.n{text-align:right;white-space:nowrap}
 #reseau .temoin{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 #reseau.alerte .temoin{background:var(--alerte)}
 @media (max-width:640px){.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.niveau i{transition:none}}
 </style>
 <?php if ($s): ?>
-<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') ?>"></script>
+<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -221,14 +246,27 @@ td.n{text-align:right;white-space:nowrap}
   <section id="work" class="cache" aria-label="Dictée">
     <div class="barre">
       <button id="rec" type="button" class="bouton"><span class="point"></span><span id="recTx">Dicter</span> <kbd>F2</kbd></button>
-      <div class="etat"><div class="niveau" id="niveau" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span id="state" role="status">Prêt</span></div>
+      <div class="etat"><div class="niveau" id="niveau" aria-hidden="true"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><span id="state" role="status">Prêt</span></div>
       <div class="actions">
         <button id="copy" type="button" class="bouton leger">Copier <kbd>F4</kbd></button>
         <button id="clear" type="button" class="bouton leger">Effacer</button>
       </div>
     </div>
     <p id="apercu" aria-hidden="true"></p>
+    <div class="zone">
     <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
+    <aside id="blocs" aria-label="Blocs de texte">
+      <div class="blocs-tete"><h2>Mes blocs</h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
+      <div class="onglets" role="group" aria-label="Type de blocs">
+        <button type="button" data-cat="tech" aria-pressed="true">Technique <span id="nbTech"></span></button>
+        <button type="button" data-cat="cr" aria-pressed="false">Compte rendu <span id="nbCr"></span></button>
+      </div>
+      <input type="search" id="blocCherche" placeholder="Chercher…" aria-label="Chercher un bloc" autocomplete="off">
+      <ul id="blocListe" class="blocliste"></ul>
+      <p id="blocVide" class="note cache"></p>
+      <p id="blocEtat" class="note" role="status"></p>
+    </aside>
+    </div>
   </section>
   <div id="errBox" class="flash erreur cache" role="alert"></div>
 </div>
@@ -250,6 +288,7 @@ td.n{text-align:right;white-space:nowrap}
       <dt>« point à la ligne »</dt><dd>point, puis nouvelle ligne</dd>
       <dt>« paragraphe » ou « nouveau paragraphe »</dt><dd>ligne vide</dd>
       <dt>« effacer ça »</dt><dd>retire la dernière phrase</dd>
+      <dt>« ajouter » + nom d'un bloc</dt><dd>insère ce bloc au curseur (ex. « ajouter thorax normal »)</dd>
     </dl>
     <h3>Clavier</h3>
     <dl class="cmd"><dt><kbd>F2</kbd></dt><dd>démarrer ou arrêter la dictée</dd><dt><kbd>F4</kbd></dt><dd>copier tout le texte</dd></dl>
@@ -309,6 +348,24 @@ td.n{text-align:right;white-space:nowrap}
     </form>
     <div class="ligne envoi"><button type="button" id="ficheEnvoyer" class="bouton" disabled>Cochez les mots à envoyer</button><span id="ficheMsg" class="note"></span></div>
     <p class="note">Au plus 3 mots de chaque côté, sans chiffres. La liste est chiffrée dans ce navigateur et ne peut être lue que sur le PC d'entraînement ; l'envoi apparaît dans le moniteur réseau.</p>
+  </div>
+</dialog>
+<dialog id="blocFen">
+  <div class="fen-tete"><h2 id="blocFenTitre">Nouveau bloc</h2><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
+  <div class="fen-corps">
+    <form id="blocForm">
+      <fieldset><legend class="lecteur">Type de bloc</legend>
+        <label><input type="radio" name="blocCat" value="tech" checked> Technique</label>
+        <label><input type="radio" name="blocCat" value="cr"> Compte rendu</label>
+      </fieldset>
+      <div><label for="blocTitre">Nom du bloc (à dire après « ajouter »)</label>
+      <input type="text" id="blocTitre" maxlength="60" required autocomplete="off" placeholder="ex. thorax normal"></div>
+      <div><label for="blocTexte">Texte inséré, tel quel</label>
+      <textarea id="blocTexte" maxlength="4000" required spellcheck="false"></textarea></div>
+      <p class="attention">Jamais de nom de patient, de date de naissance ni d'autre donnée personnelle dans un bloc.</p>
+      <div class="ligne"><button type="submit" class="bouton">Enregistrer</button><button type="button" id="blocSupprimer" class="bouton leger cache">Supprimer</button><span id="blocMsg" class="note"></span></div>
+    </form>
+    <p class="note" id="blocNote">Les blocs sont chiffrés dans ce navigateur avant d'être enregistrés : le serveur ne peut pas les lire. Vous les retrouvez sur chaque poste après avoir déverrouillé le modèle.</p>
   </div>
 </dialog>
 <div id="toast" class="cache" role="status"><span id="toastTx"></span><button type="button" id="toastBtn">Annuler</button></div>

@@ -1,10 +1,13 @@
 // Interface de la page de dictée : déverrouillage, barre de dictée, insertion du texte au curseur,
-// copier / effacer (avec annulation), fenêtres « commandes » et « réglages », mode nuit, moniteur réseau.
-// Ne fait PAS : aucun accès réseau ici (tout passe par moteur.js) ; le texte n'est enregistré nulle part.
+// copier / effacer (avec annulation), blocs de texte préparés, fenêtres « commandes » et « réglages », mode nuit,
+// moniteur réseau.
+// Ne fait PAS : aucun accès réseau ici (modèle : moteur.js ; blocs chiffrés : blocs.js) ; le texte dicté n'est
+// enregistré nulle part.
 // Données : le texte de la feuille (dans la page seulement) ; préférences d'affichage (thème, taille) dans ce navigateur.
 import * as moteur from "./moteur.js?v=2"; // ?v= : seulement pour sortir des anciens caches (fichiers revérifiés depuis le 30/11)
 import { reseau } from "./reseau.js?v=2";
 import * as retours from "./retours.js?v=2";
+import * as blocs from "./blocs.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const feuille = $("text");
@@ -128,14 +131,18 @@ function inserer(brut) {
 
 /* ---------- Dictée ---------- */
 
-const barres = [...$("niveau").children];
-let niveauVise = 0, niveauImage = 0;
+/* Témoin du micro : 16 témoins, vert jusqu'à -18 dB, jaune jusqu'à -9 dB, rouge au-delà (échelle de -48 à 0 dB). */
+const temoins = [...$("niveau").children];
+let niveauVise = 0, niveauAffiche = 0, niveauImage = 0;
 function afficherNiveau(n) {
-  niveauVise = n;
+  const db = 20 * Math.log10(Math.max(n / 8, 1e-5)); // moteur.js envoie min(1, rms × 8)
+  niveauVise = n > 0 ? Math.min(1, Math.max(0, (db + 48) / 48)) : 0;
   if (niveauImage) return;
   niveauImage = requestAnimationFrame(() => {
     niveauImage = 0;
-    barres.forEach((b, i) => { b.style.height = Math.max(4, Math.min(20, 4 + niveauVise * 22 * (1 - Math.abs(i - 2) * 0.22))) + "px"; });
+    niveauAffiche = Math.max(niveauVise, niveauAffiche * 0.8); // monte vite, redescend doucement
+    const allumes = Math.round(niveauAffiche * temoins.length);
+    temoins.forEach((t, i) => t.classList.toggle("allume", i < allumes));
   });
 }
 
@@ -151,7 +158,7 @@ async function basculer() {
       moteur.reinitialiser(feuille.value.slice(0, feuille.selectionStart));
       derniere = { valeur: feuille.value, pos: feuille.selectionStart === feuille.selectionEnd ? feuille.selectionStart : -1 };
       arreter = await moteur.demarrer({
-        morceau: (brut) => { $("apercu").textContent = ""; inserer(brut); },
+        morceau: (brut) => { $("apercu").textContent = ""; traiterMorceau(brut); },
         apercu: (brut) => { const t = moteur.mettreEnForme(brut, false).text.trim(); $("apercu").textContent = t ? "… " + t : ""; },
         niveau: afficherNiveau,
         erreur,
@@ -248,6 +255,7 @@ $("unlock").addEventListener("submit", async (ev) => {
       + ". Modèle : " + info.modele + ". Commandes vocales : " + (info.miseEnForme ? "actives." : "indisponibles.");
     majReseau();
     feuille.focus();
+    ouvrirBlocs();
   } catch (e) {
     erreur(e.message);
     $("loadBox").classList.add("cache");
@@ -404,3 +412,135 @@ function remplirReseau() {
 
 reseau.demarrer(majReseau);
 majReseau();
+
+/* ---------- Blocs de texte préparés ---------- */
+
+let mesBlocs = null; // liste ouverte par blocs.ouvrir, ou null
+let onglet = lire("nv-blocs-onglet") === "cr" ? "cr" : "tech";
+let blocEdite = null; // id du bloc ouvert dans la fenêtre, ou null pour un nouveau
+
+function etatBlocs(texte, probleme) {
+  $("blocEtat").textContent = texte;
+  $("blocEtat").classList.toggle("erreur", !!probleme);
+}
+
+async function ouvrirBlocs() {
+  etatBlocs("Ouverture des blocs…");
+  if (moteur.intranet) $("blocNote").textContent = "Les blocs sont chiffrés et gardés dans ce navigateur seulement : ils ne sont envoyés nulle part.";
+  try {
+    mesBlocs = await blocs.ouvrir({ cle: await moteur.cleBlocs(), intranet: moteur.intranet, csrf, etat: etatBlocs });
+    if (!mesBlocs.bloque()) etatBlocs("");
+  } catch (e) {
+    etatBlocs("Blocs indisponibles : " + e.message, true);
+  }
+  afficherBlocs();
+}
+
+/** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel. */
+function insererBloc(b) {
+  feuille.focus();
+  const valeur = feuille.value;
+  const debut = feuille.selectionStart, fin = feuille.selectionEnd;
+  const avant = valeur.slice(0, debut), apres = valeur.slice(fin);
+  const ajout = (avant && !avant.endsWith("\n") ? "\n" : "") + b.texte + (apres.startsWith("\n") ? "" : "\n");
+  interne = true;
+  try { remplacer(debut, fin, ajout); } finally { interne = false; }
+  retours.modifie(feuille.value);
+  moteur.reinitialiser(feuille.value.slice(0, feuille.selectionStart));
+  derniere = { valeur: feuille.value, pos: feuille.selectionEnd };
+  message("Bloc « " + b.titre + " » inséré.", () => {
+    feuille.value = valeur;
+    retours.modifie(feuille.value);
+    feuille.focus();
+    feuille.setSelectionRange(debut, fin);
+  });
+}
+
+/** Morceau dicté : « ajouter <nom d'un bloc> » insère le bloc ; le reste du morceau s'écrit normalement. */
+function traiterMorceau(brut) {
+  const c = mesBlocs ? blocs.commande(brut, mesBlocs.liste()) : null;
+  if (!c) return inserer(brut);
+  if (c.avant) inserer(c.avant);
+  insererBloc(c.bloc);
+  if (c.apres) traiterMorceau(c.apres);
+}
+
+function afficherBlocs() {
+  const liste = mesBlocs ? mesBlocs.liste() : [];
+  const nb = (cat) => liste.filter((b) => b.cat === cat).length;
+  $("nbTech").textContent = "(" + nb("tech") + ")";
+  $("nbCr").textContent = "(" + nb("cr") + ")";
+  for (const b of document.querySelectorAll(".onglets button")) b.setAttribute("aria-pressed", String(b.dataset.cat === onglet));
+  const q = blocs.simple($("blocCherche").value);
+  const vus = liste.filter((b) => b.cat === onglet && (!q || blocs.simple(b.titre + " " + b.texte).includes(q)))
+    .sort((x, y) => x.titre.localeCompare(y.titre, "fr"));
+  $("blocListe").replaceChildren(...vus.map((b) => {
+    const li = document.createElement("li");
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bloc";
+    bouton.title = "Insérer au curseur";
+    const titre = document.createElement("b");
+    titre.textContent = b.titre;
+    const apercu = document.createElement("span");
+    apercu.textContent = b.texte;
+    const voix = document.createElement("small");
+    const em = document.createElement("em");
+    em.textContent = "ajouter " + b.titre.toLowerCase();
+    voix.append("Dire ", em);
+    bouton.append(titre, apercu, voix);
+    bouton.addEventListener("mousedown", (e) => e.preventDefault()); // garde le curseur dans la feuille
+    bouton.addEventListener("click", () => insererBloc(b));
+    const modifier = document.createElement("button");
+    modifier.type = "button";
+    modifier.className = "icone petit";
+    modifier.title = "Modifier « " + b.titre + " »";
+    modifier.setAttribute("aria-label", modifier.title);
+    modifier.textContent = "✎";
+    modifier.addEventListener("click", () => ouvrirFenetreBloc(b));
+    li.append(bouton, modifier);
+    return li;
+  }));
+  const vide = !vus.length;
+  $("blocVide").classList.toggle("cache", !vide);
+  $("blocVide").textContent = !mesBlocs ? "" : q ? "Aucun bloc ne correspond."
+    : "Aucun bloc " + (onglet === "tech" ? "de technique" : "de compte rendu") + " pour l'instant : « + Nouveau » pour en créer un.";
+  $("blocNouveau").disabled = !mesBlocs || mesBlocs.bloque();
+}
+
+function ouvrirFenetreBloc(b) {
+  blocEdite = b ? b.id : null;
+  $("blocFenTitre").textContent = b ? "Modifier le bloc" : "Nouveau bloc";
+  for (const r of document.querySelectorAll("input[name=blocCat]")) r.checked = r.value === (b ? b.cat : onglet);
+  $("blocTitre").value = b ? b.titre : "";
+  $("blocTexte").value = b ? b.texte : "";
+  $("blocSupprimer").classList.toggle("cache", !b);
+  $("blocMsg").textContent = "";
+  $("blocFen").showModal();
+  $("blocTitre").focus();
+}
+
+for (const b of document.querySelectorAll(".onglets button")) {
+  b.addEventListener("click", () => { onglet = b.dataset.cat; ecrire("nv-blocs-onglet", onglet); afficherBlocs(); });
+}
+$("blocCherche").addEventListener("input", afficherBlocs);
+$("blocNouveau").addEventListener("click", () => ouvrirFenetreBloc(null));
+$("blocForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (!mesBlocs) return;
+  const bloc = { cat: document.querySelector("input[name=blocCat]:checked").value, titre: $("blocTitre").value, texte: $("blocTexte").value };
+  const refus = blocEdite ? mesBlocs.modifier(blocEdite, bloc) : mesBlocs.ajouter(bloc);
+  if (refus) { $("blocMsg").textContent = refus; return; }
+  onglet = bloc.cat;
+  $("blocFen").close();
+  afficherBlocs();
+});
+$("blocSupprimer").addEventListener("click", () => {
+  const b = mesBlocs && mesBlocs.liste().find((x) => x.id === blocEdite);
+  if (!b) return;
+  mesBlocs.supprimer(b.id);
+  $("blocFen").close();
+  afficherBlocs();
+  message("Bloc « " + b.titre + " » supprimé.", () => { mesBlocs.ajouter(b); afficherBlocs(); });
+});
+afficherBlocs();
