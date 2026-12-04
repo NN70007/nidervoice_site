@@ -844,6 +844,29 @@ $("ocrFermer").addEventListener("click", oublierImage);
 /* ---------- Mots douteux soulignés ---------- */
 
 const souligne = soulignes.creer(feuille, $("calque"));
+// Bulle d'explication au survol d'un mot souligné (le calque ne reçoit pas la souris : on compare la position).
+let survolImage = 0, survolXY = null;
+feuille.addEventListener("mousemove", (e) => {
+  survolXY = [e.clientX, e.clientY];
+  if (survolImage) return;
+  survolImage = requestAnimationFrame(() => {
+    survolImage = 0;
+    const [x, y] = survolXY, bulle = $("bulleDoute");
+    const visible = !$("calque").classList.contains("cache") && !feuille.parentElement.classList.contains("provisoire-actif");
+    let cible = null;
+    if (visible) for (const m of $("calque").querySelectorAll("mark")) {
+      for (const r of m.getClientRects()) if (x >= r.left && x <= r.right && y >= r.top - 2 && y <= r.bottom + 6) { cible = r; break; }
+      if (cible) break;
+    }
+    if (!cible) { bulle.classList.add("cache"); return; }
+    const cadre = feuille.parentElement.getBoundingClientRect();
+    bulle.style.left = (cible.left + cible.width / 2 - cadre.left) + "px";
+    bulle.style.top = (cible.top - cadre.top - 10) + "px";
+    bulle.classList.remove("cache");
+  });
+});
+feuille.addEventListener("mouseleave", () => $("bulleDoute").classList.add("cache"));
+feuille.addEventListener("input", () => $("bulleDoute").classList.add("cache"));
 const fantome = fantomes.creer(feuille, $("fantome"));
 let derniereVue = feuille.value;
 setInterval(() => { if (feuille.value !== derniereVue) { derniereVue = feuille.value; souligne.suivre(derniereVue); } }, 250);

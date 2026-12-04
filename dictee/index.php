@@ -161,6 +161,9 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 #fantome mark.insere{color:transparent;background:color-mix(in srgb,var(--lien) 22%,transparent);border-radius:3px;transition:background 1.4s ease}
 #fantome mark.insere.pali{background:transparent}
 @media (prefers-reduced-motion:reduce){#fantome .provisoire i{animation:none}#fantome mark.insere{transition:none}}
+.bulle-doute{position:absolute;z-index:6;width:250px;padding:9px 12px;border-radius:10px;background:var(--toast);color:var(--toast-tx);border:1px solid var(--trait);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12.5px;line-height:1.5;pointer-events:none;transform:translate(-50%,-100%)}
+.bulle-doute b{display:block;font-weight:500;color:var(--alerte);margin-bottom:2px}
+.bulle-doute::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--toast)}
 #calque mark{background:none;color:transparent;text-decoration:underline wavy var(--alerte);text-decoration-thickness:1.5px;text-underline-offset:5px}
 #text{display:block;flex:1;min-width:0;width:100%;white-space:pre-wrap;overflow-wrap:break-word;--encre-texte:var(--encre-feuille,var(--encre));min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre-texte);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
 #text:focus{outline:none;border-color:var(--pale)}
@@ -358,6 +361,7 @@ td.n{text-align:right;white-space:nowrap}
       <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
       <div id="calque" aria-hidden="true"></div>
       <div id="fantome" aria-hidden="true"></div>
+      <div id="bulleDoute" class="bulle-doute cache" role="tooltip"><b>La dictée a hésité sur ce mot</b>Reconnu avec peu de certitude : vérifiez-le. Le trait disparaît dès que vous corrigez le mot.</div>
     </div>
     <aside id="blocs" aria-label="Blocs de texte">
       <section class="ocr" aria-label="Indication depuis une image">
