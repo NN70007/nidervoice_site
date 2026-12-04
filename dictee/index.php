@@ -161,6 +161,13 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 #fantome mark.insere{color:transparent;background:color-mix(in srgb,var(--lien) 22%,transparent);border-radius:3px;transition:background 1.4s ease}
 #fantome mark.insere.pali{background:transparent}
 @media (prefers-reduced-motion:reduce){#fantome .provisoire i{animation:none}#fantome mark.insere{transition:none}}
+.prop-corr{position:absolute;z-index:7;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:10px;background:var(--toast);color:var(--toast-tx);border:1px solid var(--trait);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px;white-space:nowrap;transform:translate(-50%,-100%)}
+.prop-corr b{font-weight:600}
+.prop-corr::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--toast)}
+.prop-corr .bouton{margin:0;padding:4px 10px;min-height:0}
+.prop-corr .bouton.leger{color:var(--toast-tx);border-color:transparent}
+.prop-corr.dessous{transform:translate(-50%,0)}
+.prop-corr.dessous::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--toast)}
 .bulle-doute{position:absolute;z-index:6;width:250px;padding:9px 12px;border-radius:10px;background:var(--toast);color:var(--toast-tx);border:1px solid var(--trait);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12.5px;line-height:1.5;pointer-events:none;transform:translate(-50%,-100%)}
 .bulle-doute b{display:block;font-weight:500;color:var(--alerte);margin-bottom:2px}
 .bulle-doute::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--toast)}
@@ -361,6 +368,7 @@ td.n{text-align:right;white-space:nowrap}
       <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
       <div id="calque" aria-hidden="true"></div>
       <div id="fantome" aria-hidden="true"></div>
+      <div id="propCorr" class="prop-corr cache" role="dialog" aria-label="Correction automatique"><span id="propTx"></span><button type="button" class="bouton petit" id="propOui">Oui</button><button type="button" class="bouton leger petit" id="propNon">Non</button></div>
       <div id="bulleDoute" class="bulle-doute cache" role="tooltip"><b>La dictée a hésité sur ce mot</b>Reconnu avec peu de certitude : vérifiez-le. Le trait disparaît dès que vous corrigez le mot.</div>
     </div>
     <aside id="blocs" aria-label="Blocs de texte">

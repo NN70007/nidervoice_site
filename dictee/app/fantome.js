@@ -59,7 +59,22 @@ export function creer(feuille, calque) {
     minuterie = setTimeout(() => contenu.replaceChildren(), 1600);
   }
 
+  /** Position à l'écran de feuille[a, b) (premier rectangle), mesurée sur un calque invisible ; null si hors de vue. */
+  function position(a, b) {
+    const v = feuille.value, m = document.createElement("span");
+    m.textContent = v.slice(a, b);
+    const ancien = [...contenu.childNodes];
+    contenu.style.visibility = "hidden";
+    contenu.replaceChildren(document.createTextNode(v.slice(0, a)), m, document.createTextNode(v.slice(b) + "\n"));
+    placer();
+    const r = m.getClientRects()[0] || null;
+    contenu.replaceChildren(...ancien);
+    contenu.style.visibility = "";
+    const f = feuille.getBoundingClientRect();
+    return r && r.top >= f.top && r.bottom <= f.bottom ? r : null;
+  }
+
   feuille.addEventListener("scroll", placer);
   new ResizeObserver(placer).observe(feuille);
-  return { montrer, eclairer, effacer: () => montrer("") };
+  return { montrer, eclairer, position, effacer: () => montrer("") };
 }

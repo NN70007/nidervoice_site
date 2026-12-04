@@ -893,12 +893,34 @@ function proposerRemplacement() {
     && !remp.refus(x.ecrit, x.voulu, [], moteur.motCourant));
   if (!p) return;
   proposees.add(p.cle);
-  message("Toujours remplacer « " + p.ecrit + " » par « " + p.voulu + " » ?", () => {
+  const accepter = () => {
     const refus = ajouterRemplacement(p.ecrit, p.voulu);
     message(refus || "C'est noté : « " + p.ecrit + " » sera remplacé dès qu'il est dicté.");
     remplirRemplacements();
-  }, "Oui, toujours");
+  };
+  // Bulle au-dessus du mot corrigé (dernière occurrence avant le curseur) ; sinon, message en bas de l'écran.
+  const v = feuille.value, fin = feuille.selectionStart;
+  let i = v.lastIndexOf(p.voulu, fin);
+  if (i < 0) i = v.indexOf(p.voulu);
+  const r = i >= 0 ? fantome.position(i, i + p.voulu.length) : null;
+  if (!r) { message("Toujours écrire « " + p.voulu + " » au lieu de « " + p.ecrit + " » ?", accepter, "Oui, toujours"); return; }
+  const tx = $("propTx");
+  tx.replaceChildren("Toujours écrire ", Object.assign(document.createElement("b"), { textContent: p.voulu }), " au lieu de ",
+    Object.assign(document.createElement("b"), { textContent: p.ecrit }), " ?");
+  const bulle = $("propCorr"), cadre = feuille.parentElement.getBoundingClientRect();
+  const dessous = r.top - cadre.top < 60; // trop près du haut de la feuille : la bulle passe sous le mot
+  bulle.classList.toggle("dessous", dessous);
+  bulle.style.left = Math.max(8, r.left + r.width / 2 - cadre.left) + "px";
+  bulle.style.top = (dessous ? r.bottom - cadre.top + 10 : r.top - cadre.top - 10) + "px";
+  bulle.classList.remove("cache");
+  clearTimeout(minuterieProp);
+  const fermer = () => { bulle.classList.add("cache"); clearTimeout(minuterieProp); };
+  $("propOui").onclick = () => { fermer(); accepter(); feuille.focus(); };
+  $("propNon").onclick = () => { fermer(); feuille.focus(); };
+  minuterieProp = setTimeout(fermer, 12000);
 }
+let minuterieProp = 0;
+feuille.addEventListener("scroll", () => $("propCorr").classList.add("cache"));
 
 function remplirRemplacements() {
   const liste = mesRemplacements();
