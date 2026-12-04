@@ -81,7 +81,7 @@ function carre(img) {
 /* ---------- Tesseract (dans son propre worker) ---------- */
 
 let tesseract = null;
-async function lireTesseract(fichier, suivi) {
+function chargerTesseract(suivi) {
   if (!tesseract) {
     tesseract = (async () => {
       const T = await import("./ocr/tesseract.esm.min.js");
@@ -97,7 +97,11 @@ async function lireTesseract(fichier, suivi) {
     })();
     tesseract.catch(() => { tesseract = null; });
   }
-  const w = await tesseract;
+  return tesseract;
+}
+
+async function lireTesseract(fichier, suivi) {
+  const w = await chargerTesseract(suivi);
   await w.setParameters({ preserve_interword_spaces: "1" });
   const img = await decoder(fichier); // agrandie : Tesseract lit mal les petites captures
   const c = new OffscreenCanvas(img.width, img.height);
@@ -125,6 +129,16 @@ function workerIA(suivi) {
   return ia;
 }
 const suivis = new Map();
+
+/** Installe un moteur sans lire d'image (mise en service de la page). suivi(part) : avancement de 0 à 1. */
+export async function preparer(moteur, suivi = () => {}) {
+  if (moteur === "tesseract") { await chargerTesseract((etat, p) => suivi(p || 0)); suivi(1); return; }
+  suivis.set(moteur, (etat, p) => suivi(p || 0));
+  const w = workerIA(suivis);
+  const id = ++n;
+  await new Promise((ok, ko) => { attentes.set(id, { ok, ko }); w.postMessage({ id, moteur, lignes: [], preparer: true }); });
+  suivi(1);
+}
 
 /** Lit l'image avec un moteur. suivi(etat, part) informe du chargement. Renvoie le texte lu, tel quel. */
 export async function lire(moteur, fichier, suivi = () => {}) {

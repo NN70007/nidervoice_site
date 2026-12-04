@@ -70,9 +70,10 @@ async function charger(moteur) {
 }
 
 onmessage = async (ev) => {
-  const { id, moteur, lignes } = ev.data;
+  const { id, moteur, lignes, preparer } = ev.data;
   try {
     const lire = await charger(moteur);
+    if (preparer) { postMessage({ type: "fini", id, texte: "" }); return; }
     const textes = [];
     for (const l of lignes) {
       textes.push(await lire(new RawImage(new Uint8ClampedArray(l.data), l.width, l.height, 4)));

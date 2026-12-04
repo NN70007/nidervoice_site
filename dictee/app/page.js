@@ -283,25 +283,43 @@ $("unlock").addEventListener("submit", async (ev) => {
   $("unlockBtn").disabled = true;
   $("errBox").classList.add("cache");
   $("loadBox").classList.remove("cache");
-  // Mise en service : 4 étapes réelles (phrase, transfert et déchiffrement, démarrage du moteur, micro).
+  $("unlock").classList.add("ms-large");
+  // Mise en service : 4 étapes réelles. L'étape « installation » couvre le moteur de dictée ET les moteurs de lecture
+  // d'image choisis dans les réglages (chargés ici plutôt qu'à la première image). La barre couvre tout le processus.
   const etape = (k) => { for (let i = 0; i < 4; i++) $("ms" + i).className = i < k ? "fait" : i === k ? "en-cours" : ""; };
   const pct = (p) => { $("loadBar").style.width = p + "%"; $("loadPct").textContent = Math.round(p) + " %"; };
+  const lecture = moteur.intranet ? [] : [...choixOcr]; // version intranet : pas de lecture d'image
+  $("loadOcr").classList.toggle("cache", !lecture.length);
+  const parts = Object.fromEntries(lecture.map((m) => [m, 0]));
+  let dictee = 0, phaseDictee = 0, lectureFinie = !lecture.length, ocrLance = null;
+  const poids = lecture.length ? 0.5 : 1;
+  const afficher = () => {
+    const ocr = lecture.length ? lecture.reduce((t, m) => t + parts[m], 0) / lecture.length : 0;
+    const k = phaseDictee === 0 ? 0 : lectureFinie ? phaseDictee : 1;
+    etape(k);
+    pct(k <= 1 ? (k === 0 ? 0 : 4 + 86 * (dictee * poids + ocr * (1 - poids))) : k === 2 ? 92 : 97);
+  };
+  const lancerLecture = () => {
+    if (ocrLance || !lecture.length) return;
+    ocrLance = Promise.all(lecture.map((m) => ocr.preparer(m, (x) => { parts[m] = Math.max(parts[m], Math.min(1, x)); afficher(); })
+      .catch(() => { parts[m] = 1; }))) // échec : on continue ; le moteur se chargera à la première image
+      .then(() => { lectureFinie = true; afficher(); });
+  };
   $("loadBar").classList.remove("ok");
   $("loadTitre").textContent = "Mise en service de NiderVoice";
-  $("loadMsg").textContent = "";
-  $("loadOcr").classList.toggle("cache", moteur.intranet); // version intranet : pas de lecture d'image
   etape(0); pct(0);
   try {
     const phrase = $("phrase").value;
     $("phrase").value = "";
     const info = await moteur.deverrouiller(phrase, (faits, total, cache, phase) => {
-      if (phase === "micro") { etape(3); pct(97); return; }
-      if (phase === "demarrage") { etape(2); pct(92); return; }
-      etape(1);
-      pct(4 + 86 * faits / total);
-      $("loadMsg").textContent = "· " + Math.round(100 * faits / total) + " %";
-      $("loadCache").classList.toggle("cache", !cache); // phrase vraie seulement si le navigateur garde les moteurs
+      if (phase === "micro") phaseDictee = 3;
+      else if (phase === "demarrage") phaseDictee = 2;
+      else { phaseDictee = 1; dictee = faits / total; $("loadCache").classList.toggle("cache", !cache); }
+      lancerLecture(); // la phrase est juste : les moteurs de lecture s'installent en même temps
+      afficher();
     });
+    lancerLecture();
+    if (ocrLance) await ocrLance;
     for (let i = 0; i < 4; i++) $("ms" + i).className = "fait";
     pct(100); $("loadBar").classList.add("ok"); $("loadTitre").textContent = "Prêt à dicter";
     await new Promise((r) => setTimeout(r, 700));
@@ -317,6 +335,7 @@ $("unlock").addEventListener("submit", async (ev) => {
   } catch (e) {
     erreur(e.message);
     $("loadBox").classList.add("cache");
+    $("unlock").classList.remove("ms-large");
   } finally {
     $("unlockBtn").disabled = false;
   }

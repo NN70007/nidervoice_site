@@ -50,8 +50,8 @@ $icone = static fn(string $d): string => '<svg viewBox="0 0 24 24" width="20" he
 @font-face{font-family:Display;font-weight:300;font-display:swap;src:url(/assets/fonts/source-serif-4-latin-300-normal.woff2) format('woff2')}
 /* Jour : papier clair, encre bleu nuit du logo. Nuit : très sombre, sans couleur vive (le moins de lumière possible). */
 :root{--fond:#EEF1F5;--feuille:#FFFFFF;--barre:#FFFFFF;--encre:#17202B;--doux:#5A6777;--pale:#8995A4;--trait:#D9DFE7;--accent:#0C447C;--accent-tx:#FFFFFF;--accent-bord:#0C447C;--rec-tx:#FFFFFF;--toast:#17202B;--toast-tx:#EEF1F5;--vu-v:#2A8A5C;--vu-j:#C9A227;--vu-r:#C2362F;--lien:#1F5FA3;--rec:#C2362F;--ok:#2A8A5C;--alerte:#B26B00;--ombre:0 1px 2px rgba(23,32,43,.06),0 8px 24px rgba(23,32,43,.06);color-scheme:light}
-:root[data-theme=dark]{--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:none;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:none;color-scheme:dark}}
+:root[data-theme=dark]{--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.45),0 22px 50px rgba(0,0,0,.6);--ombre-fen:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.5),0 28px 70px rgba(0,0,0,.7);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.45),0 22px 50px rgba(0,0,0,.6);--ombre-fen:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.5),0 28px 70px rgba(0,0,0,.7);color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;color:var(--encre);background:var(--fond);-webkit-font-smoothing:antialiased}
@@ -89,29 +89,34 @@ input:focus{border-color:var(--lien);outline:none}
 .bouton.leger:hover{border-color:var(--pale)}
 .bouton:disabled{opacity:.5;cursor:default}
 .carte .bouton{width:100%;margin-top:16px}
-#loadBox{margin-top:20px;text-align:left}
-.ms-tete{display:flex;justify-content:space-between;align-items:baseline;font-weight:500}
-#loadPct{font-size:14px;color:var(--doux);font-variant-numeric:tabular-nums;font-weight:400}
-#loadBox .ms-intro{font-size:13.5px;color:var(--doux);margin:6px 0 0;line-height:1.55}
-.ms-piste{height:8px;border-radius:4px;background:var(--trait);margin-top:14px;overflow:hidden}
-.ms-barre{height:100%;width:0;border-radius:4px;background:var(--lien);transition:width .3s linear}
+#loadBox{margin-top:22px;text-align:left}
+#unlock{transition:max-width .35s ease}
+#unlock.ms-large{max-width:min(62rem,calc(100vw - 32px))}
+#unlock.ms-large>h1,#unlock.ms-large>p,#unlock.ms-large>label,#unlock.ms-large>input,#unlock.ms-large>button{display:none}
+#unlock.ms-large #loadBox{margin-top:0}
+.ms-tete{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:500}
+#loadPct{font-size:14px;color:var(--doux);font-variant-numeric:tabular-nums;font-weight:400;white-space:nowrap;margin-left:12px}
+#loadBox .ms-intro{font-size:13.5px;color:var(--doux);margin:4px 0 0;line-height:1.55}
+.ms-piste{height:6px;border-radius:3px;background:var(--trait);margin-top:18px;overflow:hidden}
+.ms-barre{height:100%;width:0;border-radius:3px;background:var(--lien);transition:width .3s linear}
 .ms-barre.ok{background:var(--ok)}
-.ms-etapes{list-style:none;margin:16px 0 0;padding:0}
-.ms-etapes li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--trait)}
-.ms-etapes b{display:block;font-size:14.5px;font-weight:500;color:var(--pale)}
-.ms-etapes b em{font-style:normal;font-weight:400;color:var(--doux);font-variant-numeric:tabular-nums}
-.ms-etapes span:not(.ms-ic){display:block;font-size:13px;line-height:1.5;color:var(--pale);margin-top:2px}
-.ms-ic{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--trait);margin-top:2px;position:relative}
-.ms-etapes li.en-cours b,.ms-etapes li.fait b{color:var(--encre)}
-.ms-etapes li.en-cours span:not(.ms-ic){color:var(--doux)}
-.ms-etapes li.en-cours .ms-ic{border-color:var(--lien);border-top-color:transparent;animation:ms-tour .9s linear infinite}
-.ms-etapes li.fait .ms-ic{border-color:var(--ok);background:var(--ok)}
+.ms-etapes{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.ms-etapes li{border-top:2px solid var(--trait);padding-top:12px;transition:border-color .3s}
+.ms-etapes li.en-cours{border-top-color:var(--lien)}.ms-etapes li.fait{border-top-color:var(--ok)}
+.ms-nom{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--pale)}
+.ms-etapes li.en-cours .ms-nom,.ms-etapes li.fait .ms-nom{color:var(--encre)}
+.ms-ic{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--trait);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--pale);position:relative}
+.ms-etapes li.en-cours .ms-ic{border-color:var(--lien);color:var(--lien)}
+.ms-etapes li.fait .ms-ic{border-color:var(--ok);background:var(--ok);color:transparent}
 .ms-etapes li.fait .ms-ic::after{content:"";position:absolute;left:6px;top:2.5px;width:4px;height:8px;border:solid var(--feuille);border-width:0 2px 2px 0;transform:rotate(45deg)}
-@keyframes ms-tour{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.ms-etapes li.en-cours .ms-ic{animation:none;border-top-color:var(--lien)}.ms-barre{transition:none}}
-.ms-pourquoi{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--trait);background:var(--fond);font-size:13.5px;line-height:1.55;color:var(--doux)}
-.ms-pourquoi b{display:block;font-weight:500;color:var(--encre);margin-bottom:3px}
-#loadBox .ms-tech{font-size:12px;line-height:1.5;color:var(--pale);margin:10px 0 0}
+.ms-dt{display:block;font-size:12.5px;line-height:1.5;color:var(--pale);margin-top:6px}
+.ms-etapes li.en-cours .ms-dt,.ms-etapes li.fait .ms-dt{color:var(--doux)}
+.ms-pied{display:flex;gap:24px;margin-top:22px;padding-top:16px;border-top:1px solid var(--trait)}
+#loadBox .ms-pourquoi{flex:1.6;margin:0;font-size:13px;line-height:1.6;color:var(--doux)}
+.ms-pourquoi b{display:block;font-weight:500;color:var(--encre);margin-bottom:2px}
+#loadBox .ms-tech{flex:1;margin:0;font-size:12px;line-height:1.55;color:var(--pale)}
+@media (max-width:720px){.ms-etapes{grid-template-columns:1fr;gap:12px}.ms-pied{flex-direction:column;gap:10px}}
+@media (prefers-reduced-motion:reduce){.ms-barre,#unlock{transition:none}}
 .note{font-size:13.5px;color:var(--doux);margin-top:14px}
 
 /* Barre de dictée */
@@ -202,7 +207,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 .interrupteur{display:flex;align-items:center;gap:8px;font-weight:400}
 .tri{border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap}.tri label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 .mode{margin:0 0 8px;padding-left:1.3em;display:grid;gap:10px;font-size:14.5px;line-height:1.5}.mode b{font-weight:600}
-dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:var(--ombre-fen,0 20px 60px rgba(0,0,0,.25))}
 dialog.large{width:min(46rem,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(5,8,13,.45)}
 .fen-tete{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 6px}
@@ -310,16 +315,18 @@ td.n{text-align:right;white-space:nowrap}
     <button type="submit" id="unlockBtn" class="bouton">Déverrouiller</button>
     <div id="loadBox" class="cache" aria-live="polite">
       <div class="ms-tete"><span id="loadTitre">Mise en service de NiderVoice</span><span id="loadPct">0 %</span></div>
-      <p class="ms-intro">Dictée vocale et lecture de texte dans les images : NiderVoice fonctionne entièrement sur ce poste. Le moteur de dictée y est installé maintenant<span id="loadOcr">, ceux de la lecture de texte à la première image collée</span>.</p>
+      <p class="ms-intro">Dictée vocale<span id="loadOcr"> et lecture de texte dans les images</span>, entièrement sur ce poste.</p>
       <div class="ms-piste"><div class="ms-barre" id="loadBar"></div></div>
       <ol class="ms-etapes">
-        <li id="ms0"><span class="ms-ic" aria-hidden="true"></span><div><b>Accès autorisé</b><span>Votre phrase secrète déverrouille NiderVoice sur ce poste. Elle n'est jamais transmise.</span></div></li>
-        <li id="ms1"><span class="ms-ic" aria-hidden="true"></span><div><b>Installation du moteur de dictée <em id="loadMsg"></em></b><span>Le moteur qui convertit la parole en texte est transféré sous forme chiffrée, puis activé sur ce poste uniquement.</span></div></li>
-        <li id="ms2"><span class="ms-ic" aria-hidden="true"></span><div><b>Mise en service</b><span>Le moteur s'exécute avec les ressources de votre ordinateur, sans service de transcription en ligne.</span></div></li>
-        <li id="ms3"><span class="ms-ic" aria-hidden="true"></span><div><b>Micro connecté</b><span>Le son du micro est traité directement par le moteur, sur ce poste.</span></div></li>
+        <li id="ms0"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">1</span>Accès autorisé</div><span class="ms-dt">Votre phrase secrète déverrouille NiderVoice ici. Elle n'est jamais transmise.</span></li>
+        <li id="ms1"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">2</span>Installation des moteurs</div><span class="ms-dt">Transférés puis activés sur ce poste uniquement.</span></li>
+        <li id="ms2"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">3</span>Mise en service</div><span class="ms-dt">Les moteurs fonctionnent avec les ressources de votre ordinateur.</span></li>
+        <li id="ms3"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">4</span>Micro connecté</div><span class="ms-dt">Le son est traité directement par le moteur de dictée, sur ce poste.</span></li>
       </ol>
-      <div class="ms-pourquoi"><b>Pourquoi un temps de préparation ?</b>La plupart des solutions envoient la voix et les documents vers des serveurs distants. NiderVoice fait l'inverse : il installe ses moteurs d'IA sur votre poste. Vos dictées et vos images ne quittent jamais votre ordinateur.<span id="loadCache"> Aux ouvertures suivantes, les moteurs sont déjà en place.</span></div>
-      <p class="ms-tech">Détails techniques : clé PBKDF2-SHA-256 · moteur chiffré en AES-256-GCM, intégrité vérifiée · exécution locale en WebAssembly.</p>
+      <div class="ms-pied">
+        <p class="ms-pourquoi"><b>Pourquoi un temps de préparation ?</b>Au lieu d'envoyer votre voix et vos documents vers des serveurs distants, NiderVoice installe ses moteurs d'IA sur votre poste. Rien ne quitte votre ordinateur.<span id="loadCache"> Aux ouvertures suivantes, ils sont déjà en place.</span></p>
+        <p class="ms-tech">Clé PBKDF2-SHA-256 · moteur de dictée chiffré AES-256-GCM, intégrité vérifiée · exécution locale WebAssembly.</p>
+      </div>
     </div>
   </form>
 
