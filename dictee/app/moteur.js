@@ -204,7 +204,8 @@ export function mettreEnForme(brut, final) {
   return JSON.parse(texte.decode(new Uint8Array(mise.memory.buffer, mise.nv_out_ptr(), mise.nv_out_len()).slice()));
 }
 
-function motCourant(mot) {
+/** Mot courant du français (liste de la mise en forme) ? Sert aussi à refuser une correction automatique trop large. */
+export function motCourant(mot) {
   if (!mise) return true;
   const b = octets.encode(mot.toLowerCase());
   const p = mise.nv_alloc(b.length);
@@ -255,12 +256,21 @@ function commandesDuModele(t) {
   return e.replace(/(^|[^\p{L}])([nN]ouveau)\s*,\s*(paragraphe)/gu, "$1$2 $3");
 }
 
+const SEUIL_DOUTE = 0.6; // confiance du modèle sous laquelle un mot est signalé à la relecture (réglage à affiner à l'usage)
+const PAS_DOUTEUX = new Set(["point", "points", "virgule", "ligne", "paragraphe", "deux", "nouveau", "ouvrez", "fermez",
+  "parenthese", "interrogation", "exclamation", "effacer"]);
+
+/** Reconnaît un morceau. Renvoie { texte, douteux } : douteux = mots sur lesquels le modèle a hésité (tels qu'il les écrit). */
 async function reconnaitre(son) {
-  if (son.length < TAUX * 0.3) return "";
+  if (son.length < TAUX * 0.3) return { texte: "", douteux: [] };
   const r = son.length > TAUX * 25
     ? await modele.transcribeLongAudio(son, TAUX, {})
-    : await modele.transcribe(son, TAUX, { enableProfiling: false });
-  return sansPonctuationDuModele(commandesDuModele((r.utterance_text || r.text || "").trim()));
+    : await modele.transcribe(son, TAUX, { enableProfiling: false, returnConfidences: true });
+  const douteux = (r.words || [])
+    .filter((w) => typeof w.confidence === "number" && w.confidence < SEUIL_DOUTE)
+    .map((w) => String(w.text || "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter((m) => m.length > 2 && !PAS_DOUTEUX.has(simple(m)));
+  return { texte: sansPonctuationDuModele(commandesDuModele((r.utterance_text || r.text || "").trim())), douteux };
 }
 
 /* ---------- Micro et découpage aux pauses ---------- */
@@ -309,7 +319,7 @@ function finDeMorceau(d) {
 }
 
 /**
- * Démarre une dictée. Rappels : morceau(texteBrut) à chaque pause, apercu(texteBrut) pendant la parole,
+ * Démarre une dictée. Rappels : morceau(texteBrut, motsDouteux) à chaque pause, apercu(texteBrut) pendant la parole,
  * niveau(0..1) pour le témoin du micro, erreur(message).
  */
 export async function demarrer(rappels) {
@@ -342,12 +352,12 @@ export async function demarrer(rappels) {
       if (d.len > TAUX) d.bruit = Math.min(d.bruit * 1.02, Math.max(5e-4, rms(d.son, d.len - TAUX * 0.2, d.len)));
       const fin = finDeMorceau(d);
       if (fin > 0) {
-        const brut = await reconnaitre(d.son.slice(d.debut, fin));
+        const { texte: brut, douteux } = await reconnaitre(d.son.slice(d.debut, fin));
         d.son.fill(0, d.debut, fin);
         d.debut = fin;
-        rappels.morceau(brut);
+        rappels.morceau(brut, douteux);
       } else if ((d.len - d.debut) / TAUX >= 0.6) {
-        rappels.apercu(await reconnaitre(d.son.slice(d.debut, d.len)));
+        rappels.apercu((await reconnaitre(d.son.slice(d.debut, d.len))).texte);
       }
     } catch (e) {
       rappels.erreur("Erreur de transcription : " + e.message);
@@ -367,7 +377,8 @@ export async function demarrer(rappels) {
     flux.getTracks().forEach((p) => p.stop());
     await ctx.suspend();
     while (d.occupe) await new Promise((ok) => setTimeout(ok, 50));
-    rappels.morceau(await reconnaitre(d.son.slice(d.debut, d.len)));
+    const dernier = await reconnaitre(d.son.slice(d.debut, d.len));
+    rappels.morceau(dernier.texte, dernier.douteux);
     d.son.fill(0);
     rappels.niveau(0);
     return d.len / TAUX;

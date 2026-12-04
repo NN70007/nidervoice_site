@@ -110,7 +110,10 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 
 /* Feuille */
 .zone{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-#text{display:block;flex:999 1 34rem;min-width:0;width:auto;--encre-texte:var(--encre-feuille,var(--encre));min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre-texte);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
+.feuille-cadre{position:relative;flex:999 1 34rem;min-width:0;display:flex}
+#calque{position:absolute;pointer-events:none;overflow:hidden;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+#calque mark{background:none;color:transparent;text-decoration:underline wavy var(--alerte);text-decoration-thickness:1.5px;text-underline-offset:5px}
+#text{display:block;flex:1;min-width:0;width:100%;white-space:pre-wrap;overflow-wrap:break-word;--encre-texte:var(--encre-feuille,var(--encre));min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre-texte);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
 #text:focus{outline:none;border-color:var(--pale)}
 #text::placeholder{color:var(--pale)}
 #errBox{margin-top:12px}
@@ -122,7 +125,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 .titre-panneau{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.titre-panneau small{font-size:11.5px;color:var(--pale)}
 .ocr-moteur{font-size:12px;color:var(--doux)}.ocr-moteur span{color:var(--encre)}.ocr-moteur .lien{font-size:12px}
 .lum{display:flex;align-items:center;gap:8px;margin-right:8px;font-size:12.5px;color:var(--doux)}
-.lum input{width:120px;accent-color:var(--lien)}.lum output{width:3.2em;font-variant-numeric:tabular-nums}
+.lum input{width:120px;accent-color:var(--lien)}.lum output{width:3.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .marque img,.pied img{filter:brightness(var(--lum-logo,1))}
 .bouton.petit{padding:6px 12px;font-size:14px}
 .onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
@@ -198,6 +201,12 @@ td.n{text-align:right;white-space:nowrap}
 .ajout input{flex:1;min-width:10rem}
 .envoi{margin:14px 0 6px}
 
+/* SpeechMike */
+.sm{margin-left:auto}.sm[aria-pressed=true]{border-color:var(--ok);color:var(--encre)}
+.sm[aria-pressed=true]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.sm-table{margin:8px 0 12px}.sm-table td{padding:5px 8px;vertical-align:middle}.sm-table select{font:inherit;color:var(--encre);background:var(--fond);border:1px solid var(--trait);border-radius:8px;padding:5px 8px;max-width:16rem}
+.sm-table tr.appui td{background:var(--fond)}.sm-table tr.appui td:first-child{color:var(--ok);font-weight:600}
+
 /* Message temporaire */
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:12px;background:var(--toast);color:var(--toast-tx);font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
 #toast button{border:0;background:transparent;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 6px}
@@ -218,7 +227,7 @@ td.n{text-align:right;white-space:nowrap}
 @media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:80px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
 </style>
 <?php if ($s): ?>
-<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') ?>"></script>
+<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -269,6 +278,7 @@ td.n{text-align:right;white-space:nowrap}
     <div class="barre">
       <button id="rec" type="button" class="bouton"><span class="point"></span><span id="recTx">Dicter</span> <kbd>F2</kbd></button>
       <div class="etat"><div class="niveau" id="niveau" aria-hidden="true"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><span id="state" role="status">Prêt</span></div>
+      <button type="button" id="smBtn" class="pastille sm" aria-pressed="false" title="Faire piloter cette page par les boutons du SpeechMike">SpeechMike : <span id="smTx">désactivé</span></button>
       <div class="actions">
         <button id="copy" type="button" class="bouton leger">Copier <kbd>F4</kbd></button>
         <button id="clear" type="button" class="bouton leger">Effacer</button>
@@ -276,7 +286,10 @@ td.n{text-align:right;white-space:nowrap}
     </div>
     <p id="apercu" aria-hidden="true"></p>
     <div class="zone">
-    <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
+    <div class="feuille-cadre">
+      <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
+      <div id="calque" aria-hidden="true"></div>
+    </div>
     <aside id="blocs" aria-label="Blocs de texte">
       <section class="ocr" aria-label="Indication depuis une image">
         <div class="titre-panneau"><h2><em>Indication</em></h2><small>lue dans ce navigateur</small></div>
@@ -322,6 +335,7 @@ td.n{text-align:right;white-space:nowrap}
       <dt>« paragraphe » ou « nouveau paragraphe »</dt><dd>ligne vide</dd>
       <dt>« effacer ça »</dt><dd>retire la dernière phrase</dd>
       <dt>« ajouter » + nom d'un bloc</dt><dd>insère ce bloc au curseur (ex. « ajouter thorax normal »)</dd>
+      <dt>« suivant » ou « champ suivant »</dt><dd>sélectionne la prochaine partie [à compléter] d'un bloc (aussi : touche Tab)</dd>
     </dl>
     <h3>Clavier</h3>
     <dl class="cmd"><dt><kbd>F2</kbd></dt><dd>démarrer ou arrêter la dictée</dd><dt><kbd>F4</kbd></dt><dd>copier tout le texte</dd></dl>
@@ -344,6 +358,24 @@ td.n{text-align:right;white-space:nowrap}
         <div class="ligne"><button type="submit" class="bouton">Enregistrer</button><span id="changeMsg" class="note"></span></div>
       </form>
     </details>
+    <hr class="sep">
+    <h3>SpeechMike</h3>
+    <p>Le bouton « SpeechMike » de la barre donne le micro à cette page ; cliquez à nouveau pour le rendre au logiciel de l'hôpital. Pendant qu'il est activé, évitez de dicter en même temps dans l'autre logiciel.</p>
+    <p id="smEtat" class="note"></p>
+    <p class="note">Appuyez sur un bouton du micro pendant que cette fenêtre est ouverte : sa ligne s'allume (rien d'autre ne se passe).</p>
+    <table class="sm-table"><tbody id="smListe"></tbody></table>
+    <div class="ligne"><button type="button" class="bouton leger petit" id="smDefaut">Revenir aux réglages de départ</button><span id="smMsg" class="note"></span></div>
+    <hr class="sep">
+    <h3>Corrections automatiques</h3>
+    <p>Chaque mot de la liste est remplacé dès qu'il est dicté. Ajoutez-en ici, ou acceptez la proposition qui apparaît quand vous corrigez un mot dans la feuille.</p>
+    <ul id="rempListe" class="fiche"></ul>
+    <p id="rempVide" class="note">Aucune correction automatique pour l'instant.</p>
+    <form id="rempAjout" class="ligne ajout">
+      <input type="text" id="rempEcrit" maxlength="40" placeholder="Écrit par erreur" aria-label="Écrit par erreur" required autocomplete="off">
+      <input type="text" id="rempVoulu" maxlength="40" placeholder="Remplacer par" aria-label="Remplacer par" required autocomplete="off">
+      <button type="submit" class="bouton leger">Ajouter</button>
+    </form>
+    <p id="rempMsg" class="note"></p>
     <hr class="sep">
     <p>Un mot mal reconnu ? Corrigez-le dans la feuille : il apparaît dans la <button type="button" class="lien" id="ficheOuvrir">fiche des mots à apprendre</button>.</p>
     <hr class="sep">
@@ -395,6 +427,7 @@ td.n{text-align:right;white-space:nowrap}
       <input type="text" id="blocTitre" maxlength="60" required autocomplete="off" placeholder="ex. thorax normal"></div>
       <div><label for="blocTexte">Texte inséré, tel quel</label>
       <textarea id="blocTexte" maxlength="4000" required spellcheck="false"></textarea></div>
+      <p class="note">Les parties à compléter vont entre crochets, par exemple « Nodule de [taille] mm du lobe [lobe] ». Après l'insertion, la première est sélectionnée : dictez sa valeur, puis dites « suivant » (ou Tab) pour passer à la suivante.</p>
       <p class="attention">Jamais de nom de patient, de date de naissance ni d'autre donnée personnelle dans un bloc.</p>
       <div class="ligne"><button type="submit" class="bouton">Enregistrer</button><button type="button" id="blocSupprimer" class="bouton leger cache">Supprimer</button><span id="blocMsg" class="note"></span></div>
     </form>

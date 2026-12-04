@@ -1,6 +1,6 @@
 // Interface de la page de dictée : déverrouillage, barre de dictée, insertion du texte au curseur,
-// copier / effacer (avec annulation), blocs de texte préparés, fenêtres « commandes » et « réglages », mode nuit,
-// moniteur réseau.
+// copier / effacer (avec annulation), blocs de texte préparés (avec parties [à compléter]), corrections automatiques,
+// mots douteux soulignés, boutons du SpeechMike, fenêtres « commandes » et « réglages », mode nuit, moniteur réseau.
 // Ne fait PAS : aucun accès réseau ici (modèle : moteur.js ; blocs chiffrés : blocs.js ; lecture d'image : ocr.js) ;
 // le texte dicté n'est enregistré nulle part.
 // Données : le texte de la feuille (dans la page seulement) ; préférences d'affichage (thème, taille) dans ce navigateur.
@@ -9,6 +9,9 @@ import { reseau } from "./reseau.js?v=2";
 import * as retours from "./retours.js?v=2";
 import * as blocs from "./blocs.js?v=1";
 import * as ocr from "./ocr.js?v=1";
+import * as remp from "./remplacements.js?v=1";
+import * as soulignes from "./soulignes.js?v=1";
+import * as sm from "./speechmike.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const feuille = $("text");
@@ -96,8 +99,9 @@ for (const f of document.querySelectorAll("dialog")) {
 }
 
 let minuterieToast = 0;
-function message(texte, annuler) {
+function message(texte, annuler, libelle = "Annuler") {
   $("toastTx").textContent = texte;
+  $("toastBtn").textContent = libelle;
   $("toastBtn").classList.toggle("cache", !annuler);
   $("toastBtn").onclick = () => { annuler(); $("toast").classList.add("cache"); };
   $("toast").classList.remove("cache");
@@ -138,7 +142,7 @@ function remplacer(de, a, texte) {
   if (!fait) feuille.setRangeText(texte, de, a, "end");
 }
 
-function inserer(brut) {
+function inserer(brut, douteux = []) {
   const valeur = feuille.value;
   const debut = feuille.selectionStart, fin = feuille.selectionEnd;
   let avant = valeur.slice(0, debut);
@@ -157,6 +161,7 @@ function inserer(brut) {
     interne = true;
     try { remplacer(k, fin, nouveau.slice(k)); } finally { interne = false; }
     retours.dicte(k, nouveau.length, nouveau.slice(k), feuille.value);
+    souligne.ajouter(douteux, k, nouveau.length);
   }
   derniere = { valeur: feuille.value, pos: feuille.selectionEnd };
 }
@@ -190,7 +195,7 @@ async function basculer() {
       moteur.reinitialiser(feuille.value.slice(0, feuille.selectionStart));
       derniere = { valeur: feuille.value, pos: feuille.selectionStart === feuille.selectionEnd ? feuille.selectionStart : -1 };
       arreter = await moteur.demarrer({
-        morceau: (brut) => { $("apercu").textContent = ""; traiterMorceau(brut); },
+        morceau: (brut, douteux) => { $("apercu").textContent = ""; traiterMorceau(brut, douteux); },
         apercu: (brut) => { const t = moteur.mettreEnForme(brut, false).text.trim(); $("apercu").textContent = t ? "… " + t : ""; },
         niveau: afficherNiveau,
         erreur,
@@ -331,8 +336,9 @@ feuille.addEventListener("input", () => {
 });
 
 function majFiche() {
-  if (moteur.intranet) return; // version intranet : aucun envoi, pas de fiche
   const n = retours.actualiser();
+  proposerRemplacement();
+  if (moteur.intranet) return; // version intranet : aucun envoi, pas de fiche
   $("fiche").classList.toggle("cache", n === 0);
   $("ficheTx").textContent = reseau.pluriel(n, "mot") + " à apprendre";
   if ($("ficheFen").open) remplirFiche();
@@ -468,9 +474,12 @@ async function ouvrirBlocs() {
   afficherBlocs();
 }
 
-/** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel. */
+/** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel ; sa première partie
+ *  [à compléter] est ensuite sélectionnée. */
 function insererBloc(b) {
+  const debut = Math.min(feuille.selectionStart, feuille.selectionEnd);
   insererLignes(b.texte, "Bloc « " + b.titre + " » inséré.");
+  champSuivant(debut, feuille.selectionEnd);
 }
 
 /** Insère un texte tel quel au curseur, sur ses propres lignes, avec un message « Annuler ». */
@@ -493,14 +502,45 @@ function insererLignes(texteInsere, annonce) {
   });
 }
 
-/** Morceau dicté : « ajouter <nom d'un bloc> » insère le bloc ; le reste du morceau s'écrit normalement. */
-function traiterMorceau(brut) {
+/**
+ * Morceau dicté : corrections automatiques d'abord ; « suivant » passe à la prochaine partie [à compléter] (s'il y en a) ;
+ * « ajouter <nom d'un bloc> » insère le bloc ; le reste du morceau s'écrit normalement.
+ */
+function traiterMorceau(brut, douteux = []) {
+  brut = remp.appliquer(brut, mesRemplacements());
+  if (SUIVANT.has(blocs.simple(brut)) && champSuivant()) return;
   const c = mesBlocs ? blocs.commande(brut, mesBlocs.liste()) : null;
-  if (!c) return inserer(brut);
-  if (c.avant) inserer(c.avant);
+  if (!c) return inserer(brut, douteux);
+  if (c.avant) inserer(c.avant, douteux);
   insererBloc(c.bloc);
-  if (c.apres) traiterMorceau(c.apres);
+  if (c.apres) traiterMorceau(c.apres, douteux);
 }
+
+/* ---------- Parties [à compléter] des blocs ---------- */
+
+const CHAMP = /\[[^\[\]\n]{1,60}\]/g;
+const SUIVANT = new Set(["suivant", "champ suivant", "suivante"]);
+
+/** Sélectionne la prochaine partie [à compléter] à partir de « depuis » (sinon depuis le début). Renvoie vrai si trouvée.
+ *  « jusque » limite la recherche (bloc qu'on vient d'insérer). */
+function champSuivant(depuis = feuille.selectionEnd, jusque = Infinity) {
+  const v = feuille.value;
+  const trouver = (de) => { CHAMP.lastIndex = de; const m = CHAMP.exec(v); return m && m.index + m[0].length <= jusque ? m : null; };
+  const m = trouver(depuis) || (jusque === Infinity ? trouver(0) : null);
+  if (!m) return false;
+  feuille.focus();
+  feuille.setSelectionRange(m.index, m.index + m[0].length);
+  derniere = { valeur: null, pos: -1 }; // la dictée suivante remplace la sélection et repart du texte réel
+  return true;
+}
+
+feuille.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || e.shiftKey || e.ctrlKey || e.altKey) return;
+  CHAMP.lastIndex = 0;
+  if (!CHAMP.test(feuille.value)) return; // pas de partie à compléter : Tab garde son rôle habituel
+  e.preventDefault();
+  champSuivant(feuille.selectionEnd);
+});
 
 function afficherBlocs() {
   const liste = mesBlocs ? mesBlocs.liste() : [];
@@ -701,3 +741,145 @@ $("ocrDepot").addEventListener("click", () => {
 });
 $("ocrDepot").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("ocrDepot").click(); } });
 $("ocrFermer").addEventListener("click", oublierImage);
+
+/* ---------- Mots douteux soulignés ---------- */
+
+const souligne = soulignes.creer(feuille, $("calque"));
+let derniereVue = feuille.value;
+setInterval(() => { if (feuille.value !== derniereVue) { derniereVue = feuille.value; souligne.suivre(derniereVue); } }, 250);
+
+/* ---------- Corrections automatiques ---------- */
+
+const proposees = new Set(); // paires déjà proposées pendant cette séance
+function mesRemplacements() { return (mesBlocs && mesBlocs.reglage("remplacements")) || []; }
+
+function ajouterRemplacement(ecrit, voulu) {
+  if (!mesBlocs) return "Les réglages ne sont pas encore ouverts.";
+  const liste = mesRemplacements();
+  const refus = remp.refus(ecrit, voulu, liste, moteur.motCourant);
+  if (refus) return refus;
+  liste.push({ ecrit: ecrit.trim(), voulu: voulu.trim() });
+  return mesBlocs.regler("remplacements", liste);
+}
+
+/** Après une correction à la main : propose une fois « toujours remplacer » pour la dernière paire repérée. */
+function proposerRemplacement() {
+  if (!mesBlocs || mesBlocs.bloque()) return;
+  const deja = new Set(mesRemplacements().map((p) => p.ecrit.toLowerCase()));
+  const p = retours.liste().reverse().find((x) => x.ecrit && !proposees.has(x.cle) && !deja.has(x.ecrit.toLowerCase())
+    && !remp.refus(x.ecrit, x.voulu, [], moteur.motCourant));
+  if (!p) return;
+  proposees.add(p.cle);
+  message("Toujours remplacer « " + p.ecrit + " » par « " + p.voulu + " » ?", () => {
+    const refus = ajouterRemplacement(p.ecrit, p.voulu);
+    message(refus || "C'est noté : « " + p.ecrit + " » sera remplacé dès qu'il est dicté.");
+    remplirRemplacements();
+  }, "Oui, toujours");
+}
+
+function remplirRemplacements() {
+  const liste = mesRemplacements();
+  $("rempVide").classList.toggle("cache", liste.length > 0);
+  $("rempListe").replaceChildren(...liste.map((p) => {
+    const li = document.createElement("li");
+    const t = document.createElement("span");
+    const e = document.createElement("s");
+    e.textContent = p.ecrit;
+    const v = document.createElement("b");
+    v.textContent = p.voulu;
+    t.append(e, " → ", v);
+    t.style.flex = "1";
+    const r = document.createElement("button");
+    r.type = "button";
+    r.className = "icone petit";
+    r.textContent = "×";
+    r.title = "Ne plus remplacer « " + p.ecrit + " »";
+    r.setAttribute("aria-label", r.title);
+    r.addEventListener("click", () => {
+      mesBlocs.regler("remplacements", mesRemplacements().filter((x) => x.ecrit !== p.ecrit));
+      remplirRemplacements();
+    });
+    li.append(t, r);
+    return li;
+  }));
+}
+
+$("rempAjout").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const refus = ajouterRemplacement($("rempEcrit").value, $("rempVoulu").value);
+  $("rempMsg").textContent = refus || "Ajouté.";
+  if (!refus) { $("rempEcrit").value = ""; $("rempVoulu").value = ""; }
+  remplirRemplacements();
+});
+
+/* ---------- SpeechMike ---------- */
+
+const ACTIONS = [["dicter", "Démarrer / arrêter la dictée"], ["arreter", "Arrêter la dictée"], ["copier", "Copier tout le texte"],
+  ["champ", "Partie [à compléter] suivante"], ["rien", "Rien"]];
+let smActif = false;
+
+function smReglage() { return { ...sm.PAR_DEFAUT, ...((mesBlocs && mesBlocs.reglage("speechmike")) || {}) }; }
+
+function smAfficher() {
+  $("smBtn").setAttribute("aria-pressed", String(smActif));
+  $("smTx").textContent = smActif ? "activé" : "désactivé";
+  const noms = sm.micros();
+  $("smEtat").textContent = !sm.disponible() ? "Ce navigateur ne peut pas lire les boutons du micro : utilisez Chrome ou Edge."
+    : noms.length ? "Micro reconnu : " + noms.join(", ") + "." : "Aucun micro autorisé pour l'instant : cliquez sur « SpeechMike » dans la barre.";
+}
+
+function smRemplir() {
+  const r = smReglage();
+  const options = [...ACTIONS, ...(mesBlocs ? mesBlocs.liste().map((b) => ["bloc:" + b.id, "Insérer « " + b.titre + " »"]) : [])];
+  $("smListe").replaceChildren(...sm.BOUTONS.map(([nom, libelle]) => {
+    const tr = document.createElement("tr");
+    tr.dataset.bouton = nom;
+    const a = document.createElement("td");
+    a.textContent = libelle;
+    const b = document.createElement("td");
+    const s = document.createElement("select");
+    s.setAttribute("aria-label", "Action du bouton " + libelle);
+    for (const [v, l] of options) { const o = document.createElement("option"); o.value = v; o.textContent = l; s.append(o); }
+    s.value = options.some(([v]) => v === r[nom]) ? r[nom] : "rien";
+    s.addEventListener("change", () => {
+      const refus = mesBlocs ? mesBlocs.regler("speechmike", { ...smReglage(), [nom]: s.value }) : "Les réglages ne sont pas encore ouverts.";
+      $("smMsg").textContent = refus || "";
+    });
+    b.append(s);
+    tr.append(a, b);
+    return tr;
+  }));
+}
+
+function smAppui(nom) {
+  if ($("reglages").open) { // fenêtre des réglages ouverte : on montre seulement quel bouton a été pressé
+    for (const tr of $("smListe").children) tr.classList.toggle("appui", tr.dataset.bouton === nom);
+    return;
+  }
+  if (!smActif || !pret) return;
+  const action = smReglage()[nom] || "rien";
+  if (action === "dicter") basculer();
+  else if (action === "arreter") { if (arreter) basculer(); }
+  else if (action === "copier") copier();
+  else if (action === "champ") champSuivant();
+  else if (action.startsWith("bloc:")) { const b = mesBlocs && mesBlocs.liste().find((x) => "bloc:" + x.id === action); if (b) insererBloc(b); }
+}
+
+$("smBtn").addEventListener("click", async () => {
+  if (smActif) { smActif = false; smAfficher(); message("SpeechMike rendu au logiciel habituel."); return; }
+  if (!sm.disponible()) { smAfficher(); return message("Ce navigateur ne peut pas lire les boutons du micro : utilisez Chrome ou Edge."); }
+  try {
+    if (!sm.micros().length && !(await sm.connecter())) return message("Aucun micro choisi.");
+    smActif = true;
+    smAfficher();
+    message("SpeechMike activé : ses boutons pilotent cette page.");
+  } catch (e) {
+    message("Micro inaccessible : " + (e?.message || e));
+  }
+});
+$("smDefaut").addEventListener("click", () => {
+  $("smMsg").textContent = mesBlocs ? (mesBlocs.regler("speechmike", sm.PAR_DEFAUT) || "Réglages de départ remis.") : "";
+  smRemplir();
+});
+$("reglagesBtn").addEventListener("click", () => { smAfficher(); smRemplir(); remplirRemplacements(); });
+sm.preparer(smAppui, smAfficher).then(smAfficher).catch(() => smAfficher());

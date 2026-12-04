@@ -3,7 +3,8 @@
 // Ne fait PAS : aucune rédaction, aucune modification ni interprétation du contenu ; aucun envoi en clair.
 // Accès réseau : seulement blocs.php de ce site (liste chiffrée dans le navigateur, que le serveur ne peut pas lire) ;
 // en version intranet, aucun : la liste chiffrée reste dans ce navigateur.
-// Données : titres et textes des blocs (mémoire de la page ; chiffrés AES-GCM avant tout enregistrement).
+// Données : titres et textes des blocs, et réglages personnels rangés avec eux (corrections automatiques, boutons du
+// SpeechMike) ; mémoire de la page, chiffrés AES-GCM avant tout enregistrement.
 
 export const TYPES = { tech: "Technique", cr: "Compte rendu" };
 const MAX_BLOCS = 200;
@@ -115,12 +116,14 @@ function stockage(intranet, csrf) {
 export async function ouvrir({ cle, intranet, csrf, etat }) {
   const s = stockage(intranet, csrf);
   let blocs = [];
+  let reglages = {}; // autres réglages enregistrés avec les blocs (remplacements, speechmike…)
   let bloque = false;
   try {
     const p = await s.lire();
     if (p) {
       const d = await dechiffrer(cle, p);
       blocs = Array.isArray(d.blocs) ? d.blocs.filter((b) => b && TYPES[b.cat] && typeof b.titre === "string" && typeof b.texte === "string") : [];
+      for (const [k, v] of Object.entries(d)) if (k !== "v" && k !== "blocs") reglages[k] = v;
     }
   } catch (e) {
     bloque = true;
@@ -130,9 +133,10 @@ export async function ouvrir({ cle, intranet, csrf, etat }) {
   function enregistrer() {
     if (bloque) return;
     const copie = blocs.map((b) => ({ ...b }));
+    const autres = JSON.parse(JSON.stringify(reglages));
     etat("Enregistrement…");
     file = file.then(async () => {
-      try { await s.ecrire(await chiffrer(cle, { v: 1, blocs: copie })); etat("Enregistré, chiffré" + (intranet ? " dans ce navigateur" : "")); }
+      try { await s.ecrire(await chiffrer(cle, { v: 1, ...autres, blocs: copie })); etat("Enregistré, chiffré" + (intranet ? " dans ce navigateur" : "")); }
       catch (e) { etat("Échec de l'enregistrement : " + e.message, true); }
     });
   }
@@ -145,6 +149,14 @@ export async function ouvrir({ cle, intranet, csrf, etat }) {
   };
   return {
     bloque: () => bloque,
+    /** Réglage personnel enregistré avec les blocs (copie), ou undefined. */
+    reglage: (k) => (reglages[k] === undefined ? undefined : JSON.parse(JSON.stringify(reglages[k]))),
+    regler(k, v) {
+      if (bloque) return "La liste n'a pas pu être ouverte : modification impossible.";
+      reglages[k] = JSON.parse(JSON.stringify(v));
+      enregistrer();
+      return null;
+    },
     liste: () => blocs.slice(),
     ajouter(b) {
       if (blocs.length >= MAX_BLOCS) return MAX_BLOCS + " blocs au plus.";
