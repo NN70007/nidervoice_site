@@ -513,7 +513,7 @@ td.n{text-align:right;white-space:nowrap}
 </main>
 <footer class="pied">
   <a href="/" title="nidervoice.com"><img class="logo-jour" src="/assets/nidervoice-logo.svg" width="94" height="18" alt="NiderVoice"><img class="logo-nuit" src="/assets/nidervoice-logo-sombre.svg" width="94" height="18" alt="NiderVoice"></a>
-  <div class="pied-tx"><p>Outil de saisie de texte par la voix · Aucune information à visée diagnostique ou thérapeutique</p>
+  <div class="pied-tx"><p>NiderVoice est un logiciel de dictée. Ce n'est pas un dispositif médical. Relisez et validez le texte avant de l'utiliser.</p>
   <p><a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Confidentialité</a> · © 2026 NiderLabs</p></div>
 <?php if ($s): ?>
   <div class="temoins">
