@@ -115,6 +115,21 @@ rgOnglets.forEach((o, i) => {
   });
 });
 
+/* Fenêtres ouvertes depuis les Réglages : une flèche « Réglages » ramène au menu, sur la même section. */
+function depuisReglages(id) {
+  $("reglages").close();
+  $(id).querySelector("[data-retour]").classList.remove("cache");
+  $(id).showModal();
+}
+function ouvrirSeule(id) {
+  const r = $(id).querySelector("[data-retour]");
+  if (r) r.classList.add("cache");
+  $(id).showModal();
+}
+for (const b of document.querySelectorAll("[data-retour]")) {
+  b.addEventListener("click", () => { b.closest("dialog").close(); $("reglagesBtn").click(); });
+}
+
 for (const f of document.querySelectorAll("dialog")) {
   f.addEventListener("click", (e) => { if (e.target === f || e.target.closest("[data-fermer]")) f.close(); });
   f.addEventListener("close", () => feuille.focus());
@@ -476,8 +491,8 @@ function majEnvoi() {
 }
 
 if (!moteur.intranet) { // version intranet : pas de fiche de retour
-  $("fiche").addEventListener("click", () => { majFiche(); remplirFiche(); $("ficheMsg").textContent = ""; $("ficheFen").showModal(); });
-  $("ficheOuvrir").addEventListener("click", () => { $("reglages").close(); majFiche(); remplirFiche(); $("ficheMsg").textContent = ""; $("ficheFen").showModal(); });
+  $("fiche").addEventListener("click", () => { majFiche(); remplirFiche(); $("ficheMsg").textContent = ""; ouvrirSeule("ficheFen"); });
+  $("ficheOuvrir").addEventListener("click", () => { majFiche(); remplirFiche(); $("ficheMsg").textContent = ""; depuisReglages("ficheFen"); });
   $("ficheAjout").addEventListener("submit", (ev) => {
     ev.preventDefault();
     if (retours.ajouter($("ajEcrit").value, $("ajVoulu").value)) {
@@ -1015,10 +1030,9 @@ $("rempAjout").addEventListener("submit", (ev) => {
 });
 $("dicoCherche").addEventListener("input", remplirRemplacements);
 $("dicoOuvrir").addEventListener("click", () => {
-  $("reglages").close();
-  $("rempMsg").textContent = ""; $("calMsg").textContent = "";
-  remplirRemplacements(); remplirCalibrage();
-  $("dicoFen").showModal();
+  $("rempMsg").textContent = "";
+  remplirRemplacements();
+  depuisReglages("dicoFen");
 });
 
 /** Export en CSV (séparateur « ; », lisible par Excel). Le fichier contient seulement les paires du dictionnaire. */
@@ -1098,8 +1112,9 @@ function majCalResume() {
   $("calResume").textContent = faites ? faites + " sur " + COMMANDES.length + " calibrées" : "Aucune calibrée pour l'instant";
 }
 $("calOuvrir").addEventListener("click", () => {
-  $("dicoOuvrir").click();
-  $("calTitre").scrollIntoView({ block: "start" });
+  $("calMsg").textContent = "";
+  remplirCalibrage();
+  depuisReglages("calFen");
 });
 
 function remplirCalibrage() {
