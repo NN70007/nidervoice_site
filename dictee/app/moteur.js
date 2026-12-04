@@ -138,6 +138,7 @@ export async function deverrouiller(phrase, progres) {
   const [manifeste, verrou] = await Promise.all([lireJson("manifest.json"), lireJson("cle.json")]);
   cleModele = await ouvrirVerrou(phrase, verrou);
   modele = await chargerModele(manifeste, progres);
+  progres(1, 1, true, "micro");
   await chargerMiseEnForme();
   await micro.preparer();
   return {

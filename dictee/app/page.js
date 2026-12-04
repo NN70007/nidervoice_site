@@ -281,15 +281,28 @@ $("unlock").addEventListener("submit", async (ev) => {
   $("unlockBtn").disabled = true;
   $("errBox").classList.add("cache");
   $("loadBox").classList.remove("cache");
-  $("loadMsg").textContent = "Vérification de la phrase…";
+  // Mise en service : 4 étapes réelles (phrase, transfert et déchiffrement, démarrage du moteur, micro).
+  const etape = (k) => { for (let i = 0; i < 4; i++) $("ms" + i).className = i < k ? "fait" : i === k ? "en-cours" : ""; };
+  const pct = (p) => { $("loadBar").style.width = p + "%"; $("loadPct").textContent = Math.round(p) + " %"; };
+  $("loadBar").classList.remove("ok");
+  $("loadTitre").textContent = "Mise en service de NiderVoice";
+  $("loadMsg").textContent = "";
+  $("loadOcr").classList.toggle("cache", moteur.intranet); // version intranet : pas de lecture d'image
+  etape(0); pct(0);
   try {
     const phrase = $("phrase").value;
     $("phrase").value = "";
     const info = await moteur.deverrouiller(phrase, (faits, total, cache, phase) => {
-      $("loadBar").value = Math.round(100 * faits / total);
-      $("loadMsg").textContent = phase === "demarrage" ? "Démarrage du moteur…"
-        : "Préparation du modèle : " + faits + " / " + total + (cache ? "" : " (sans cache)");
+      if (phase === "micro") { etape(3); pct(97); return; }
+      if (phase === "demarrage") { etape(2); pct(92); return; }
+      etape(1);
+      pct(4 + 86 * faits / total);
+      $("loadMsg").textContent = "· " + Math.round(100 * faits / total) + " %";
+      $("loadCache").classList.toggle("cache", !cache); // phrase vraie seulement si le navigateur garde les moteurs
     });
+    for (let i = 0; i < 4; i++) $("ms" + i).className = "fait";
+    pct(100); $("loadBar").classList.add("ok"); $("loadTitre").textContent = "Prêt à dicter";
+    await new Promise((r) => setTimeout(r, 700));
     pret = true;
     modele = info.modele;
     $("unlock").classList.add("cache");

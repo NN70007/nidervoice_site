@@ -89,7 +89,29 @@ input:focus{border-color:var(--lien);outline:none}
 .bouton.leger:hover{border-color:var(--pale)}
 .bouton:disabled{opacity:.5;cursor:default}
 .carte .bouton{width:100%;margin-top:16px}
-progress{width:100%;height:6px;margin-top:16px;accent-color:var(--accent)}
+#loadBox{margin-top:20px;text-align:left}
+.ms-tete{display:flex;justify-content:space-between;align-items:baseline;font-weight:500}
+#loadPct{font-size:14px;color:var(--doux);font-variant-numeric:tabular-nums;font-weight:400}
+#loadBox .ms-intro{font-size:13.5px;color:var(--doux);margin:6px 0 0;line-height:1.55}
+.ms-piste{height:8px;border-radius:4px;background:var(--trait);margin-top:14px;overflow:hidden}
+.ms-barre{height:100%;width:0;border-radius:4px;background:var(--lien);transition:width .3s linear}
+.ms-barre.ok{background:var(--ok)}
+.ms-etapes{list-style:none;margin:16px 0 0;padding:0}
+.ms-etapes li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--trait)}
+.ms-etapes b{display:block;font-size:14.5px;font-weight:500;color:var(--pale)}
+.ms-etapes b em{font-style:normal;font-weight:400;color:var(--doux);font-variant-numeric:tabular-nums}
+.ms-etapes span:not(.ms-ic){display:block;font-size:13px;line-height:1.5;color:var(--pale);margin-top:2px}
+.ms-ic{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--trait);margin-top:2px;position:relative}
+.ms-etapes li.en-cours b,.ms-etapes li.fait b{color:var(--encre)}
+.ms-etapes li.en-cours span:not(.ms-ic){color:var(--doux)}
+.ms-etapes li.en-cours .ms-ic{border-color:var(--lien);border-top-color:transparent;animation:ms-tour .9s linear infinite}
+.ms-etapes li.fait .ms-ic{border-color:var(--ok);background:var(--ok)}
+.ms-etapes li.fait .ms-ic::after{content:"";position:absolute;left:6px;top:2.5px;width:4px;height:8px;border:solid var(--feuille);border-width:0 2px 2px 0;transform:rotate(45deg)}
+@keyframes ms-tour{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ms-etapes li.en-cours .ms-ic{animation:none;border-top-color:var(--lien)}.ms-barre{transition:none}}
+.ms-pourquoi{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--trait);background:var(--fond);font-size:13.5px;line-height:1.55;color:var(--doux)}
+.ms-pourquoi b{display:block;font-weight:500;color:var(--encre);margin-bottom:3px}
+#loadBox .ms-tech{font-size:12px;line-height:1.5;color:var(--pale);margin:10px 0 0}
 .note{font-size:13.5px;color:var(--doux);margin-top:14px}
 
 /* Barre de dictée */
@@ -272,12 +294,24 @@ td.n{text-align:right;white-space:nowrap}
 <?php else: ?>
 <div id="app" data-csrf="<?= h($s['csrf']) ?>" data-pk="<?= h(NV_DEPOT_PK) ?>">
   <form id="unlock" class="carte">
-    <h1>Déverrouiller le modèle</h1>
-    <p>La phrase secrète reste dans ce navigateur : elle déchiffre le modèle en mémoire et n'est jamais envoyée.</p>
+    <h1>Déverrouiller NiderVoice</h1>
+    <p>Votre phrase secrète reste dans ce navigateur et n'est jamais envoyée.</p>
     <label for="phrase">Phrase secrète</label>
     <input type="password" id="phrase" autocomplete="current-password" required>
     <button type="submit" id="unlockBtn" class="bouton">Déverrouiller</button>
-    <div id="loadBox" class="cache"><progress id="loadBar" max="100" value="0"></progress><p class="note" id="loadMsg"></p></div>
+    <div id="loadBox" class="cache" aria-live="polite">
+      <div class="ms-tete"><span id="loadTitre">Mise en service de NiderVoice</span><span id="loadPct">0 %</span></div>
+      <p class="ms-intro">Dictée vocale et lecture de texte dans les images : NiderVoice fonctionne entièrement sur ce poste. Le moteur de dictée y est installé maintenant<span id="loadOcr">, ceux de la lecture de texte à la première image collée</span>.</p>
+      <div class="ms-piste"><div class="ms-barre" id="loadBar"></div></div>
+      <ol class="ms-etapes">
+        <li id="ms0"><span class="ms-ic" aria-hidden="true"></span><div><b>Accès autorisé</b><span>Votre phrase secrète déverrouille NiderVoice sur ce poste. Elle n'est jamais transmise.</span></div></li>
+        <li id="ms1"><span class="ms-ic" aria-hidden="true"></span><div><b>Installation du moteur de dictée <em id="loadMsg"></em></b><span>Le moteur qui convertit la parole en texte est transféré sous forme chiffrée, puis activé sur ce poste uniquement.</span></div></li>
+        <li id="ms2"><span class="ms-ic" aria-hidden="true"></span><div><b>Mise en service</b><span>Le moteur s'exécute avec les ressources de votre ordinateur, sans service de transcription en ligne.</span></div></li>
+        <li id="ms3"><span class="ms-ic" aria-hidden="true"></span><div><b>Micro connecté</b><span>Le son du micro est traité directement par le moteur, sur ce poste.</span></div></li>
+      </ol>
+      <div class="ms-pourquoi"><b>Pourquoi un temps de préparation ?</b>La plupart des solutions envoient la voix et les documents vers des serveurs distants. NiderVoice fait l'inverse : il installe ses moteurs d'IA sur votre poste. Vos dictées et vos images ne quittent jamais votre ordinateur.<span id="loadCache"> Aux ouvertures suivantes, les moteurs sont déjà en place.</span></div>
+      <p class="ms-tech">Détails techniques : clé PBKDF2-SHA-256 · moteur chiffré en AES-256-GCM, intégrité vérifiée · exécution locale en WebAssembly.</p>
+    </div>
   </form>
 
   <section id="work" class="cache" aria-label="Dictée">
