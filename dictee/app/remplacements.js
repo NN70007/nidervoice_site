@@ -2,9 +2,9 @@
 // un mot dicté. Le remplacement se fait sur chaque morceau dicté, avant son écriture dans la feuille.
 // Ne fait PAS : aucune correction décidée par le logiciel ; aucun accès réseau (la liste est rangée, chiffrée, avec
 // les blocs) ; ne touche pas au texte déjà écrit.
-// Données : la liste des paires choisies par l'utilisateur (au plus 300).
+// Données : la liste des paires choisies par l'utilisateur (au plus 2000).
 
-export const MAX = 300;
+export const MAX = 2000;
 const MOTS_MAX = 3;
 const LONGUEUR_MAX = 40;
 const lettres = "[\\p{L}\\p{N}]";

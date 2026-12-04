@@ -901,12 +901,12 @@ setInterval(() => { if (feuille.value !== derniereVue) { derniereVue = feuille.v
 const proposees = new Set(); // paires déjà proposées pendant cette séance
 function mesRemplacements() { return (mesBlocs && mesBlocs.reglage("remplacements")) || []; }
 
-function ajouterRemplacement(ecrit, voulu) {
+function ajouterRemplacement(ecrit, voulu, origine = "correction") {
   if (!mesBlocs) return "Les réglages ne sont pas encore ouverts.";
   const liste = mesRemplacements();
   const refus = remp.refus(ecrit, voulu, liste, moteur.motCourant);
   if (refus) return refus;
-  liste.push({ ecrit: ecrit.trim(), voulu: voulu.trim() });
+  liste.push({ ecrit: ecrit.trim(), voulu: voulu.trim(), origine });
   return mesBlocs.regler("remplacements", liste);
 }
 
@@ -947,10 +947,19 @@ function proposerRemplacement() {
 let minuterieProp = 0;
 feuille.addEventListener("scroll", () => $("propCorr").classList.add("cache"));
 
+/* ---------- Mon dictionnaire (corrections personnelles et commandes calibrées) ---------- */
+
+const ORIGINES = { correction: "correction", calibrage: "commande", import: "importé" };
 function remplirRemplacements() {
   const liste = mesRemplacements();
-  $("rempVide").classList.toggle("cache", liste.length > 0);
-  $("rempListe").replaceChildren(...liste.map((p) => {
+  const n = liste.length;
+  $("dicoResume").textContent = n ? reseau.pluriel(n, "entrée") : "vide pour l'instant";
+  $("dicoNombre").textContent = reseau.pluriel(n, "entrée");
+  $("rempVide").classList.toggle("cache", n > 0);
+  const q = $("dicoCherche").value.trim().toLowerCase();
+  const vus = liste.filter((p) => !q || p.ecrit.toLowerCase().includes(q) || p.voulu.toLowerCase().includes(q))
+    .sort((x, y) => x.voulu.localeCompare(y.voulu, "fr") || x.ecrit.localeCompare(y.ecrit, "fr"));
+  $("rempListe").replaceChildren(...vus.map((p) => {
     const li = document.createElement("li");
     const t = document.createElement("span");
     const e = document.createElement("s");
@@ -959,6 +968,9 @@ function remplirRemplacements() {
     v.textContent = p.voulu;
     t.append(e, " → ", v);
     t.style.flex = "1";
+    const o = document.createElement("span");
+    o.className = "origine";
+    o.textContent = ORIGINES[p.origine] || "correction";
     const r = document.createElement("button");
     r.type = "button";
     r.className = "icone petit";
@@ -969,7 +981,7 @@ function remplirRemplacements() {
       mesBlocs.regler("remplacements", mesRemplacements().filter((x) => x.ecrit !== p.ecrit));
       remplirRemplacements();
     });
-    li.append(t, r);
+    li.append(t, o, r);
     return li;
   }));
 }
@@ -981,6 +993,155 @@ $("rempAjout").addEventListener("submit", (ev) => {
   if (!refus) { $("rempEcrit").value = ""; $("rempVoulu").value = ""; }
   remplirRemplacements();
 });
+$("dicoCherche").addEventListener("input", remplirRemplacements);
+$("dicoOuvrir").addEventListener("click", () => {
+  $("reglages").close();
+  $("rempMsg").textContent = ""; $("calMsg").textContent = "";
+  remplirRemplacements(); remplirCalibrage();
+  $("dicoFen").showModal();
+});
+
+/** Export en CSV (séparateur « ; », lisible par Excel). Le fichier contient seulement les paires du dictionnaire. */
+const champCsv = (t) => (/[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t);
+$("dicoExport").addEventListener("click", () => {
+  const liste = mesRemplacements();
+  if (!liste.length) { $("rempMsg").textContent = "Le dictionnaire est vide."; return; }
+  const lignes = ["écrit;voulu;origine", ...liste.map((p) => [p.ecrit, p.voulu, p.origine || "correction"].map(champCsv).join(";"))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lignes.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+  a.download = "nidervoice-dictionnaire-" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("rempMsg").textContent = reseau.pluriel(liste.length, "entrée") + " exportée" + (liste.length > 1 ? "s" : "") + ".";
+});
+
+/** Import d'un CSV exporté (ou fait à la main : « écrit;voulu » par ligne). Chaque ligne passe par les mêmes règles. */
+function lireCsv(texte) {
+  const lignes = [];
+  for (const l of texte.replace(/^﻿/, "").split(/\r?\n/)) {
+    if (!l.trim()) continue;
+    const champs = [];
+    let c = "", guill = false;
+    for (let i = 0; i < l.length; i++) {
+      const ch = l[i];
+      if (guill) { if (ch === '"' && l[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') guill = false; else c += ch; }
+      else if (ch === '"') guill = true;
+      else if (ch === ";" || ch === "," || ch === "\t") { champs.push(c); c = ""; }
+      else c += ch;
+    }
+    champs.push(c);
+    lignes.push(champs.map((x) => x.trim()));
+  }
+  return lignes;
+}
+$("dicoImport").addEventListener("click", () => $("dicoFichier").click());
+$("dicoFichier").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f || !mesBlocs) return;
+  if (f.size > 1048576) { $("rempMsg").textContent = "Fichier trop gros (1 Mo au plus)."; return; }
+  const lignes = lireCsv(await f.text()).filter((l) => !(l[0] || "").toLowerCase().startsWith("écrit") && !(l[0] || "").toLowerCase().startsWith("ecrit"));
+  const liste = mesRemplacements();
+  let ajoutes = 0, ecartes = 0;
+  for (const [ecrit = "", voulu = "", origine = ""] of lignes) {
+    if (remp.refus(ecrit, voulu, liste, moteur.motCourant)) { ecartes++; continue; }
+    liste.push({ ecrit: ecrit.trim(), voulu: voulu.trim(), origine: origine === "calibrage" ? "calibrage" : "import" });
+    ajoutes++;
+  }
+  const err = ajoutes ? mesBlocs.regler("remplacements", liste) : null;
+  $("rempMsg").textContent = err || (reseau.pluriel(ajoutes, "entrée") + " importée" + (ajoutes > 1 ? "s" : "")
+    + (ecartes ? ", " + reseau.pluriel(ecartes, "ligne") + " écartée" + (ecartes > 1 ? "s" : "") + " (doublon, chiffre, mot courant ou trop long)" : "") + ".");
+  remplirRemplacements();
+});
+
+/* ---------- Calibrage des commandes : la dictée écoute chaque commande trois fois ; les variantes mal reconnues
+   deviennent des entrées du dictionnaire (« deux poings » → « deux points »). Aucun son n'est conservé. ---------- */
+
+const COMMANDES = ["point", "virgule", "deux points", "point-virgule", "point d'interrogation", "point d'exclamation",
+  "ouvrez la parenthèse", "fermez la parenthèse", "à la ligne", "nouveau paragraphe", "effacer ça", "champ suivant"];
+const normal = (t) => t.toLowerCase().replace(/[’']/g, "'").replace(/[.,;:!?()«»"]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+let calibrage = false;
+
+function remplirCalibrage() {
+  $("calListe").replaceChildren(...COMMANDES.map((c, i) => {
+    const tr = document.createElement("tr");
+    const nom = document.createElement("td");
+    nom.textContent = "« " + c + " »";
+    const res = document.createElement("td");
+    res.className = "res";
+    res.id = "calRes" + i;
+    const b = document.createElement("td");
+    const bt = document.createElement("button");
+    bt.type = "button";
+    bt.className = "bouton leger petit";
+    bt.textContent = "Calibrer";
+    bt.addEventListener("click", () => calibrer(i, bt));
+    b.append(bt);
+    tr.append(nom, res, b);
+    return tr;
+  }));
+}
+
+/** Écoute une seule prise : s'arrête au premier passage reconnu (ou après 8 s). Renvoie le texte brut. */
+function unePrise() {
+  return new Promise(async (ok, ko) => {
+    let fini = false, stop = null, minuterie = 0;
+    const finir = async (texte) => {
+      if (fini) return;
+      fini = true;
+      clearTimeout(minuterie);
+      const s = stop; stop = null;
+      if (s) try { await s(); } catch { /* arrêt du micro */ }
+      ok(texte);
+    };
+    try {
+      stop = await moteur.demarrer({
+        morceau: (brut) => { if (brut && brut.trim()) finir(brut.trim()); },
+        apercu: () => {},
+        niveau: afficherNiveau,
+        erreur: (m) => { if (!fini) { fini = true; ko(new Error(m)); } },
+      });
+      minuterie = setTimeout(() => finir(""), 8000);
+    } catch (e) { ko(e); }
+  });
+}
+
+async function calibrer(i, bouton) {
+  if (calibrage) return;
+  if (!pret) { $("calMsg").textContent = "Déverrouillez d'abord NiderVoice."; return; }
+  if (arreter) { $("calMsg").textContent = "Arrêtez la dictée en cours avant de calibrer."; return; }
+  calibrage = true;
+  const commande = COMMANDES[i], res = $("calRes" + i);
+  for (const b of $("calListe").querySelectorAll("button")) b.disabled = true;
+  const entendus = [];
+  try {
+    for (let k = 1; k <= 3; k++) {
+      res.textContent = "Dites « " + commande + " » (" + k + " sur 3)…";
+      bouton.textContent = "J'écoute…";
+      const t = await unePrise();
+      if (t) entendus.push(t);
+    }
+    const variantes = [...new Set(entendus.map(normal))].filter((v) => v && v !== normal(commande));
+    const ajouts = [], refus = [];
+    for (const v of variantes) {
+      const err = ajouterRemplacement(v, commande, "calibrage");
+      (err ? refus : ajouts).push(v);
+    }
+    const bien = entendus.filter((t) => normal(t) === normal(commande)).length;
+    res.textContent = !entendus.length ? "Rien entendu. Vérifiez le micro et recommencez."
+      : (bien + " sur " + entendus.length + " bien reconnue" + (bien > 1 ? "s" : "")
+        + (ajouts.length ? " · ajouté : « " + ajouts.join(" », « ") + " »" : "")
+        + (refus.length ? " · non retenu : « " + refus.join(" », « ") + " » (chiffre, mot courant ou déjà présent)" : ""));
+    remplirRemplacements();
+  } catch (e) {
+    res.textContent = "Micro inaccessible : " + e.message;
+  } finally {
+    afficherNiveau(0);
+    bouton.textContent = "Calibrer";
+    for (const b of $("calListe").querySelectorAll("button")) b.disabled = false;
+    calibrage = false;
+  }
+}
 
 /* ---------- SpeechMike ---------- */
 

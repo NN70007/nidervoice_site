@@ -271,6 +271,14 @@ td.n{text-align:right;white-space:nowrap}
 .fiche input{width:17px;height:17px;accent-color:var(--accent)}
 .icone.petit{width:28px;height:28px;font-size:18px}
 .ajout input{flex:1;min-width:10rem}
+.dico-outils{margin:4px 0 10px}.dico-outils input[type=search]{flex:1;min-width:12rem;padding:9px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font-size:15px}
+.dico-liste{max-height:22rem}
+.dico-liste .origine{font-size:11.5px;color:var(--pale);border:1px solid var(--trait);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.cal-table{width:100%;border-collapse:collapse;font-size:14px}
+.cal-table td{padding:7px 4px;border-bottom:1px solid var(--trait);vertical-align:middle}
+.cal-table td:first-child{white-space:nowrap;font-weight:500}
+.cal-table td.res{color:var(--doux);font-size:13px;width:100%}
+.cal-table .bouton{margin:0}
 .envoi{margin:14px 0 6px}
 
 /* SpeechMike */
@@ -485,16 +493,9 @@ td.n{text-align:right;white-space:nowrap}
     <label class="interrupteur"><input type="checkbox" id="accordsOn" checked> Accords simples (recommandé)</label>
     <p class="note">Après « multiples », « plusieurs », « des », « deux »… le mot qui suit est mis au pluriel (« multiples plage » → « multiples plages »). Quand l'accord dépend du sens, rien n'est changé.</p>
     <hr class="sep">
-    <h3>Corrections automatiques</h3>
-    <p>Chaque mot de la liste est remplacé dès qu'il est dicté. Ajoutez-en ici, ou acceptez la proposition qui apparaît quand vous corrigez un mot dans la feuille.</p>
-    <ul id="rempListe" class="fiche"></ul>
-    <p id="rempVide" class="note">Aucune correction automatique pour l'instant.</p>
-    <form id="rempAjout" class="ligne ajout">
-      <input type="text" id="rempEcrit" maxlength="40" placeholder="Écrit par erreur" aria-label="Écrit par erreur" required autocomplete="off">
-      <input type="text" id="rempVoulu" maxlength="40" placeholder="Remplacer par" aria-label="Remplacer par" required autocomplete="off">
-      <button type="submit" class="bouton leger">Ajouter</button>
-    </form>
-    <p id="rempMsg" class="note"></p>
+    <h3>Mon dictionnaire</h3>
+    <p>Vos corrections personnelles et vos commandes calibrées : chaque mot de la liste est remplacé dès qu'il est dicté.</p>
+    <div class="ligne"><button type="button" class="bouton leger" id="dicoOuvrir">Ouvrir mon dictionnaire</button><span class="note" id="dicoResume"></span></div>
     <hr class="sep">
     <p>Un mot mal reconnu ? Corrigez-le dans la feuille : il apparaît dans la <button type="button" class="lien" id="ficheOuvrir">fiche des mots à apprendre</button>.</p>
     <hr class="sep">
@@ -523,6 +524,33 @@ td.n{text-align:right;white-space:nowrap}
     <p>Pour un contrôle indépendant de la page : ouvrez l'outil « Réseau » du navigateur (touche F12), ou coupez Internet une fois le modèle chargé : la dictée continue de fonctionner.</p>
   </div>
 </dialog>
+<dialog id="dicoFen" class="large">
+  <div class="fen-tete"><h2>Mon dictionnaire</h2><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
+  <div class="fen-corps">
+    <p>Chaque mot de la liste est remplacé dès qu'il est dicté. Le dictionnaire est chiffré dans ce navigateur et vous suit sur tous vos postes.</p>
+    <div class="ligne dico-outils">
+      <input type="search" id="dicoCherche" placeholder="Chercher…" aria-label="Chercher dans le dictionnaire" autocomplete="off">
+      <span class="note" id="dicoNombre"></span>
+      <button type="button" class="bouton leger petit" id="dicoExport">Exporter</button>
+      <button type="button" class="bouton leger petit" id="dicoImport">Importer</button>
+      <input type="file" id="dicoFichier" accept=".csv,text/csv,text/plain" class="cache">
+    </div>
+    <form id="rempAjout" class="ligne ajout">
+      <input type="text" id="rempEcrit" maxlength="40" placeholder="Écrit par erreur" aria-label="Écrit par erreur" required autocomplete="off">
+      <input type="text" id="rempVoulu" maxlength="40" placeholder="Remplacer par" aria-label="Remplacer par" required autocomplete="off">
+      <button type="submit" class="bouton leger">Ajouter</button>
+    </form>
+    <p id="rempMsg" class="note"></p>
+    <ul id="rempListe" class="fiche dico-liste"></ul>
+    <p id="rempVide" class="note">Aucune correction pour l'instant. Acceptez la proposition qui apparaît quand vous corrigez un mot dans la feuille, ou ajoutez-en ci-dessus.</p>
+    <hr class="sep">
+    <h3>Calibrer mes commandes</h3>
+    <p>Dites chaque commande trois fois, à votre rythme. Si la dictée l'entend autrement (« deux poings » au lieu de « deux points »), la variante est ajoutée au dictionnaire : la commande sera reconnue ensuite. Aucun son n'est conservé.</p>
+    <p id="calMsg" class="note"></p>
+    <table class="cal-table"><tbody id="calListe"></tbody></table>
+  </div>
+</dialog>
+
 <dialog id="ficheFen" class="large">
   <div class="fen-tete"><h2>Mots à apprendre</h2><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
   <div class="fen-corps">
