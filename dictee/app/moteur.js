@@ -87,7 +87,7 @@ async function chargerModele(manifeste, progres) {
     for (const ancien of ANCIENS_CACHES) caches.delete(ancien).catch(() => {});
   } catch { cache = null; }
   const total = manifeste.files.reduce((n, f) => n + f.chunks, 0);
-  let faits = 0;
+  let faits = 0, octets = 0;
   const fichiers = {};
   for (let fi = 0; fi < manifeste.files.length; fi++) {
     const f = manifeste.files[fi];
@@ -108,7 +108,8 @@ async function chargerModele(manifeste, progres) {
         throw new Error("Morceau " + nom + " abîmé : rechargez la page.");
       }
       donnees.set(clair, k * manifeste.chunk);
-      progres(++faits, total, !!cache);
+      octets += clair.length;
+      progres(++faits, total, !!cache, undefined, octets);
     }
     fichiers[f.name] = donnees;
   }

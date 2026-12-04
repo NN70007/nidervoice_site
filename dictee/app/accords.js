@@ -14,6 +14,8 @@ const QUANTITE = new Set(("multiples plusieurs quelques nombreux nombreuses diff
 const PRONOM = new Set("je tu il elle on nous vous ils elles qui que ne n".split(" "));
 const ARRET = new Set(("de d du des à au aux en et ou avec sans sur sous dans par pour vers chez entre selon dont "
   + "est sont a ont le la l un une ce cet cette son sa").split(" "));
+// Articles et déterminants qui peuvent précéder le complément de « de ».
+const DETERMINANT = new Set("le la l les un une ce cet cette ces son sa ses leur leurs mon ma mes notre votre".split(" "));
 // Mots en -al qui sont des noms courants en imagerie (pas des adjectifs à accorder).
 const NOMS_AL = new Set("signal hypersignal hyposignal isosignal canal total".split(" "));
 const UNITES = new Set(("mm cm m ml l dl mg g kg ms s h min ua uh gy msv mgy cc kv kev mhz t "
@@ -90,7 +92,10 @@ export function accorder(avant, texte) {
     }
     // 2. après un « de » / « d' » : signaler les adjectifs au singulier jusqu'à la ponctuation
     if (k < jetons.length && /^(de|d|du|des)$/.test(bas(jetons[k].m)) && !separes(jetons[k - 1], jetons[k])) {
-      let n = k + 2; // le mot juste après « de » est le complément lui-même : jamais signalé
+      // le complément de « de » n'est jamais signalé ; on saute d'abord son article (« de la normale », « de l'organe »)
+      let c = k + 1;
+      while (c < jetons.length && DETERMINANT.has(bas(jetons[c].m)) && !separes(jetons[c - 1], jetons[c])) c++;
+      let n = c + 1;
       for (let pas = 0; n < jetons.length && pas < 6 && !separes(jetons[n - 1], jetons[n]); n++, pas++) {
         const a = jetons[n], b = bas(a.m);
         if (ARRET.has(b) || QUANTITE.has(b)) break;

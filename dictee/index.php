@@ -100,6 +100,18 @@ input:focus{border-color:var(--lien);outline:none}
 .ms-piste{height:6px;border-radius:3px;background:var(--trait);margin-top:18px;overflow:hidden}
 .ms-barre{height:100%;width:0;border-radius:3px;background:var(--lien);transition:width .3s linear}
 .ms-barre.ok{background:var(--ok)}
+.ms-barre{position:relative;overflow:hidden}
+.ms-barre:not(.ok)::after,.ms-etapes li.en-cours::before{content:"";position:absolute;top:0;bottom:0;width:90px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:ms-reflet 1.6s ease-in-out infinite}
+@keyframes ms-reflet{to{left:100%}}
+.ms-etapes li{position:relative;clip-path:inset(0)}
+.ms-etapes li.en-cours::before{top:-2px;bottom:auto;height:2px}
+.ms-etapes li.en-cours .ms-ic::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--lien);animation:ms-tour 1s linear infinite}
+.ms-etapes li.en-cours .ms-ic{border-color:color-mix(in srgb,var(--lien) 35%,transparent)}
+.ms-vol{display:none;align-items:center;gap:6px;font-size:12px;color:var(--lien);margin-top:6px;font-variant-numeric:tabular-nums}
+.ms-etapes li.en-cours .ms-vol:has(#loadVol:not(:empty)){display:flex}
+.ms-point{width:6px;height:6px;border-radius:50%;background:var(--lien);animation:ms-pouls 1.2s ease-in-out infinite}
+@keyframes ms-pouls{50%{opacity:.25}}
+@keyframes ms-tour{to{transform:rotate(360deg)}}
 .ms-etapes{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .ms-etapes li{border-top:2px solid var(--trait);padding-top:12px;transition:border-color .3s}
 .ms-etapes li.en-cours{border-top-color:var(--lien)}.ms-etapes li.fait{border-top-color:var(--ok)}
@@ -116,7 +128,7 @@ input:focus{border-color:var(--lien);outline:none}
 .ms-pourquoi b{display:block;font-weight:500;color:var(--encre);margin-bottom:2px}
 #loadBox .ms-tech{flex:1;margin:0;font-size:12px;line-height:1.55;color:var(--pale)}
 @media (max-width:720px){.ms-etapes{grid-template-columns:1fr;gap:12px}.ms-pied{flex-direction:column;gap:10px}}
-@media (prefers-reduced-motion:reduce){.ms-barre,#unlock{transition:none}}
+@media (prefers-reduced-motion:reduce){.ms-barre,#unlock{transition:none}.ms-barre::after,.ms-etapes li.en-cours::before,.ms-etapes li.en-cours .ms-ic::before,.ms-point{animation:none;display:none}}
 .note{font-size:13.5px;color:var(--doux);margin-top:14px}
 
 /* Barre de dictée */
@@ -320,7 +332,7 @@ td.n{text-align:right;white-space:nowrap}
       <div class="ms-piste"><div class="ms-barre" id="loadBar"></div></div>
       <ol class="ms-etapes">
         <li id="ms0"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">1</span>Accès autorisé</div><span class="ms-dt">Votre phrase secrète déverrouille NiderVoice ici. Elle n'est jamais transmise.</span></li>
-        <li id="ms1"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">2</span>Installation des moteurs</div><span class="ms-dt">Transférés puis activés sur ce poste uniquement.</span></li>
+        <li id="ms1"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">2</span>Installation des moteurs</div><span class="ms-dt">Transférés puis activés sur ce poste uniquement.</span><span class="ms-vol"><span class="ms-point" aria-hidden="true"></span><span id="loadVol"></span></span></li>
         <li id="ms2"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">3</span>Mise en service</div><span class="ms-dt">Les moteurs fonctionnent avec les ressources de votre ordinateur.</span></li>
         <li id="ms3"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">4</span>Micro connecté</div><span class="ms-dt">Le son est traité directement par le moteur de dictée, sur ce poste.</span></li>
       </ol>

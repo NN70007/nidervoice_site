@@ -130,14 +130,14 @@ function workerIA(suivi) {
 }
 const suivis = new Map();
 
-/** Installe un moteur sans lire d'image (mise en service de la page). suivi(part) : avancement de 0 à 1. */
+/** Installe un moteur sans lire d'image (mise en service de la page). suivi(part, octets) : avancement de 0 à 1 et octets chargés (null : inchangé). */
 export async function preparer(moteur, suivi = () => {}) {
-  if (moteur === "tesseract") { await chargerTesseract((etat, p) => suivi(p || 0)); suivi(1); return; }
-  suivis.set(moteur, (etat, p) => suivi(p || 0));
+  if (moteur === "tesseract") { await chargerTesseract((etat, p) => suivi(p || 0, 0)); suivi(1, 0); return; }
+  suivis.set(moteur, (etat, p, recu) => suivi(p || 0, recu || 0));
   const w = workerIA(suivis);
   const id = ++n;
   await new Promise((ok, ko) => { attentes.set(id, { ok, ko }); w.postMessage({ id, moteur, lignes: [], preparer: true }); });
-  suivi(1);
+  suivi(1, null);
 }
 
 /** Lit l'image avec un moteur. suivi(etat, part) informe du chargement. Renvoie le texte lu, tel quel. */

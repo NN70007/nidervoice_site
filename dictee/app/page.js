@@ -291,7 +291,13 @@ $("unlock").addEventListener("submit", async (ev) => {
   const lecture = moteur.intranet ? [] : [...choixOcr]; // version intranet : pas de lecture d'image
   $("loadOcr").classList.toggle("cache", !lecture.length);
   const parts = Object.fromEntries(lecture.map((m) => [m, 0]));
-  let dictee = 0, phaseDictee = 0, lectureFinie = !lecture.length, ocrLance = null;
+  let dictee = 0, phaseDictee = 0, lectureFinie = !lecture.length, ocrLance = null, octetsDictee = 0;
+  const octetsLecture = Object.fromEntries(lecture.map((m) => [m, 0]));
+  const volume = () => {
+    const mo = (octetsDictee + Object.values(octetsLecture).reduce((a, b) => a + b, 0)) / 1048576;
+    $("loadVol").textContent = mo >= 1 ? Math.round(mo).toLocaleString("fr-FR") + " Mo chargés" : "";
+  };
+  $("loadVol").textContent = "";
   const poids = lecture.length ? 0.5 : 1;
   const afficher = () => {
     const ocr = lecture.length ? lecture.reduce((t, m) => t + parts[m], 0) / lecture.length : 0;
@@ -301,7 +307,7 @@ $("unlock").addEventListener("submit", async (ev) => {
   };
   const lancerLecture = () => {
     if (ocrLance || !lecture.length) return;
-    ocrLance = Promise.all(lecture.map((m) => ocr.preparer(m, (x) => { parts[m] = Math.max(parts[m], Math.min(1, x)); afficher(); })
+    ocrLance = Promise.all(lecture.map((m) => ocr.preparer(m, (x, o) => { parts[m] = Math.max(parts[m], Math.min(1, x)); if (o) octetsLecture[m] = Math.max(octetsLecture[m], o); volume(); afficher(); })
       .catch(() => { parts[m] = 1; }))) // échec : on continue ; le moteur se chargera à la première image
       .then(() => { lectureFinie = true; afficher(); });
   };
@@ -311,10 +317,10 @@ $("unlock").addEventListener("submit", async (ev) => {
   try {
     const phrase = $("phrase").value;
     $("phrase").value = "";
-    const info = await moteur.deverrouiller(phrase, (faits, total, cache, phase) => {
+    const info = await moteur.deverrouiller(phrase, (faits, total, cache, phase, octets) => {
       if (phase === "micro") phaseDictee = 3;
       else if (phase === "demarrage") phaseDictee = 2;
-      else { phaseDictee = 1; dictee = faits / total; $("loadCache").classList.toggle("cache", !cache); }
+      else { phaseDictee = 1; dictee = faits / total; if (octets) { octetsDictee = octets; volume(); } $("loadCache").classList.toggle("cache", !cache); }
       lancerLecture(); // la phrase est juste : les moteurs de lecture s'installent en même temps
       afficher();
     });
