@@ -11,6 +11,7 @@ import * as blocs from "./blocs.js?v=1";
 import * as ocr from "./ocr.js?v=1";
 import * as remp from "./remplacements.js?v=1";
 import * as soulignes from "./soulignes.js?v=1";
+import * as fantomes from "./fantome.js?v=1";
 import * as sm from "./speechmike.js?v=1";
 import * as accords from "./accords.js?v=1";
 
@@ -168,6 +169,7 @@ function inserer(brut, douteux = []) {
     try { remplacer(k, fin, nouveau.slice(k)); } finally { interne = false; }
     retours.dicte(k, nouveau.length, nouveau.slice(k), feuille.value);
     souligne.ajouter(douteux, k, nouveau.length);
+    fantome.eclairer(k, nouveau.length);
   }
   derniere = { valeur: feuille.value, pos: feuille.selectionEnd };
 }
@@ -201,8 +203,8 @@ async function basculer() {
       moteur.reinitialiser(feuille.value.slice(0, feuille.selectionStart));
       derniere = { valeur: feuille.value, pos: feuille.selectionStart === feuille.selectionEnd ? feuille.selectionStart : -1 };
       arreter = await moteur.demarrer({
-        morceau: (brut, douteux) => { $("apercu").textContent = ""; traiterMorceau(brut, douteux); },
-        apercu: (brut) => { const t = moteur.mettreEnForme(brut, false).text.trim(); $("apercu").textContent = t ? "… " + t : ""; },
+        morceau: (brut, douteux) => { fantome.effacer(); traiterMorceau(brut, douteux); },
+        apercu: (brut) => { fantome.montrer(moteur.mettreEnForme(brut, false).text.trim()); },
         niveau: afficherNiveau,
         erreur,
       });
@@ -235,7 +237,7 @@ async function basculer() {
     etat("Erreur");
   } finally {
     reseau.finDictee();
-    $("apercu").textContent = "";
+    fantome.effacer();
     $("rec").disabled = false;
     enCours = false;
     feuille.focus();
@@ -817,6 +819,7 @@ $("ocrFermer").addEventListener("click", oublierImage);
 /* ---------- Mots douteux soulignés ---------- */
 
 const souligne = soulignes.creer(feuille, $("calque"));
+const fantome = fantomes.creer(feuille, $("fantome"));
 let derniereVue = feuille.value;
 setInterval(() => { if (feuille.value !== derniereVue) { derniereVue = feuille.value; souligne.suivre(derniereVue); } }, 250);
 

@@ -128,12 +128,18 @@ input:focus{border-color:var(--lien);outline:none}
 .actions{display:flex;gap:8px}
 kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1px solid var(--trait);color:var(--pale)}
 .bouton kbd{border-color:currentColor;color:inherit;opacity:.65}
-#apercu{min-height:1.5em;margin:0 6px 8px;font-size:14.5px;color:var(--pale);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Feuille */
 .zone{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .feuille-cadre{position:relative;flex:999 1 34rem;min-width:0;display:flex}
 #calque{position:absolute;pointer-events:none;overflow:hidden;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+#fantome{position:absolute;pointer-events:none;overflow:hidden;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+#fantome .provisoire{color:var(--lien);background:var(--feuille);opacity:.85}
+#fantome .provisoire i{display:inline-block;width:1px;height:1.05em;margin-left:1px;vertical-align:-.15em;background:var(--lien);animation:nv-cligne 1s steps(1) infinite}
+@keyframes nv-cligne{50%{opacity:0}}
+#fantome mark.insere{color:transparent;background:color-mix(in srgb,var(--lien) 22%,transparent);border-radius:3px;transition:background 1.4s ease}
+#fantome mark.insere.pali{background:transparent}
+@media (prefers-reduced-motion:reduce){#fantome .provisoire i{animation:none}#fantome mark.insere{transition:none}}
 #calque mark{background:none;color:transparent;text-decoration:underline wavy var(--alerte);text-decoration-thickness:1.5px;text-underline-offset:5px}
 #text{display:block;flex:1;min-width:0;width:100%;white-space:pre-wrap;overflow-wrap:break-word;--encre-texte:var(--encre-feuille,var(--encre));min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre-texte);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
 #text:focus{outline:none;border-color:var(--pale)}
@@ -255,7 +261,7 @@ td.n{text-align:right;white-space:nowrap}
 @media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:80px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
 </style>
 <?php if ($s): ?>
-<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') + $v('accords.js') ?>"></script>
+<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') + $v('accords.js') + $v('fantome.js') ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -324,11 +330,11 @@ td.n{text-align:right;white-space:nowrap}
         <button id="clear" type="button" class="bouton leger">Effacer</button>
       </div>
     </div>
-    <p id="apercu" aria-hidden="true"></p>
     <div class="zone">
     <div class="feuille-cadre">
       <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
       <div id="calque" aria-hidden="true"></div>
+      <div id="fantome" aria-hidden="true"></div>
     </div>
     <aside id="blocs" aria-label="Blocs de texte">
       <section class="ocr" aria-label="Indication depuis une image">
