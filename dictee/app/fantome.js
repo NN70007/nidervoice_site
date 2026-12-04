@@ -1,5 +1,7 @@
 // Texte provisoire dans la feuille : pendant la dictée, les mots en cours de reconnaissance s'affichent en bleu pâle
 // à l'endroit du curseur, sur un calque posé sur la feuille ; la phrase définitive est ensuite brièvement éclairée.
+// Au milieu d'un texte, le calque redessine toute la feuille avec le texte provisoire inséré, et le texte réel est
+// masqué le temps de la phrase : les mots qui suivent le curseur se décalent comme si l'on tapait.
 // Ne fait PAS : rien n'est écrit dans la feuille par ce module (le texte provisoire n'est jamais copié ni enregistré) ;
 // aucun accès réseau.
 // Données : le texte provisoire et la position du curseur, en mémoire de la page.
@@ -10,7 +12,9 @@ const COPIES = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpa
 export function creer(feuille, calque) {
   const contenu = document.createElement("div");
   calque.replaceChildren(contenu);
+  const cadre = feuille.parentElement;
   let minuterie = 0;
+  const reel = (t) => { const s = document.createElement("span"); s.className = "reel"; s.textContent = t; return s; };
 
   function placer() {
     const s = getComputedStyle(feuille);
@@ -25,21 +29,24 @@ export function creer(feuille, calque) {
   /** Affiche le texte provisoire au curseur (texte vide : efface). */
   function montrer(texte) {
     clearTimeout(minuterie);
-    if (!texte) { contenu.replaceChildren(); return; }
+    if (!texte) { cadre.classList.remove("provisoire-actif"); contenu.replaceChildren(); return; }
     const v = feuille.value, pos = feuille.selectionEnd;
-    const avant = v.slice(0, pos);
+    const avant = v.slice(0, pos), apres = v.slice(pos);
     const espace = avant && !/\s$/.test(avant) && !/^[,.…)\]]/.test(texte) ? " " : "";
+    const fin = apres && /^[\p{L}\p{N}(«]/u.test(apres) ? " " : "";
     const s = document.createElement("span");
     s.className = "provisoire";
-    s.textContent = espace + texte;
+    s.textContent = espace + texte + fin;
     const curseur = document.createElement("i");
-    s.append(curseur);
-    contenu.replaceChildren(document.createTextNode(avant), s, document.createTextNode("\n"));
+    if (fin) s.insertBefore(curseur, s.firstChild.splitText(s.textContent.length - 1)); else s.append(curseur);
+    contenu.replaceChildren(reel(avant), s, reel(apres + "\n"));
+    cadre.classList.add("provisoire-actif");
     placer();
   }
 
   /** Éclaire brièvement feuille[a, b), le texte qui vient d'être inséré. */
   function eclairer(a, b) {
+    cadre.classList.remove("provisoire-actif");
     if (!(b > a)) { contenu.replaceChildren(); return; }
     const v = feuille.value;
     const m = document.createElement("mark");

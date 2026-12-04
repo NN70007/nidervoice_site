@@ -134,7 +134,10 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 .feuille-cadre{position:relative;flex:999 1 34rem;min-width:0;display:flex}
 #calque{position:absolute;pointer-events:none;overflow:hidden;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
 #fantome{position:absolute;pointer-events:none;overflow:hidden;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
-#fantome .provisoire{color:var(--lien);background:var(--feuille);opacity:.85}
+#fantome .reel{color:var(--encre-feuille,var(--encre))}
+#fantome .provisoire{color:var(--lien);opacity:.85}
+.provisoire-actif #text{color:transparent;caret-color:transparent}
+.provisoire-actif #calque{visibility:hidden}
 #fantome .provisoire i{display:inline-block;width:1px;height:1.05em;margin-left:1px;vertical-align:-.15em;background:var(--lien);animation:nv-cligne 1s steps(1) infinite}
 @keyframes nv-cligne{50%{opacity:0}}
 #fantome mark.insere{color:transparent;background:color-mix(in srgb,var(--lien) 22%,transparent);border-radius:3px;transition:background 1.4s ease}
