@@ -451,9 +451,13 @@ td.n{text-align:right;white-space:nowrap}
     <table class="sm-table"><tbody id="smListe"></tbody></table>
     <div class="ligne"><button type="button" class="bouton leger petit" id="smDefaut">Revenir aux réglages de départ</button><span id="smMsg" class="note"></span></div>
     <hr class="sep">
+    <h3>Relecture</h3>
+    <label class="interrupteur"><input type="checkbox" id="soulignerOn" checked> Souligner les mots sur lesquels la dictée a hésité</label>
+    <p class="note">Un trait ondulé repère les mots que la dictée a reconnus avec peu de certitude, pour vous aider à les relire en priorité. Un mot corrigé à la main cesse d'être souligné.</p>
+    <hr class="sep">
     <h3>Accords du pluriel</h3>
     <label class="interrupteur"><input type="checkbox" id="accordsOn" checked> Accords simples (recommandé)</label>
-    <p class="note">Après « multiples », « plusieurs », « des », « deux »… le mot qui suit est mis au pluriel (« multiples plage » → « multiples plages »). Quand l'accord dépend du sens (« plages d'hypersignal périventriculaire »), rien n'est changé : le mot est souligné, à vous de décider.</p>
+    <p class="note">Après « multiples », « plusieurs », « des », « deux »… le mot qui suit est mis au pluriel (« multiples plage » → « multiples plages »). Quand l'accord dépend du sens, rien n'est changé.</p>
     <hr class="sep">
     <h3>Corrections automatiques</h3>
     <p>Chaque mot de la liste est remplacé dès qu'il est dicté. Ajoutez-en ici, ou acceptez la proposition qui apparaît quand vous corrigez un mot dans la feuille.</p>

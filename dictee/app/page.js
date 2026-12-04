@@ -156,8 +156,7 @@ function inserer(brut, douteux = []) {
   for (const a of r.actions || []) if (a === "delete_last_sentence") avant = sansDernierePhrase(avant);
   if (r.text && accordsActifs()) {
     const ac = accords.accorder(avant, r.text);
-    r.text = ac.texte;
-    douteux = douteux.concat(ac.verifier); // « accord à vérifier » : même soulignement que les mots douteux
+    r.text = ac.texte; // seules les corrections sûres sont appliquées ; les accords incertains ne sont plus soulignés
   }
   let nouveau = joindre(avant, r.text);
   if (nouveau !== avant && apres && /^[\p{L}\p{N}(«]/u.test(apres) && !/\s$/.test(nouveau)) nouveau += " ";
@@ -168,7 +167,7 @@ function inserer(brut, douteux = []) {
     interne = true;
     try { remplacer(k, fin, nouveau.slice(k)); } finally { interne = false; }
     retours.dicte(k, nouveau.length, nouveau.slice(k), feuille.value);
-    souligne.ajouter(douteux, k, nouveau.length);
+    if (soulignerActif()) souligne.ajouter(douteux, k, nouveau.length);
     fantome.eclairer(k, nouveau.length);
   }
   derniere = { valeur: feuille.value, pos: feuille.selectionEnd };
@@ -518,6 +517,7 @@ async function ouvrirBlocs() {
     etatBlocs("Blocs indisponibles : " + e.message, true);
   }
   afficherBlocs();
+  appliquerSouligner();
 }
 
 /** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel ; sa première partie
@@ -987,6 +987,7 @@ $("reglagesBtn").addEventListener("click", () => {
   const tri = (mesBlocs && mesBlocs.reglage("tri")) || "perso";
   for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
   $("accordsOn").checked = accordsActifs();
+  $("soulignerOn").checked = soulignerActif();
 });
 /* ---------- Effacement de mes données ---------- */
 
@@ -1016,6 +1017,17 @@ function accordsActifs() {
 $("accordsOn").addEventListener("change", (e) => {
   const err = mesBlocs ? mesBlocs.regler("accords", e.target.checked) : "Réglage indisponible.";
   if (err) { message(err); e.target.checked = accordsActifs(); }
+});
+
+/** Soulignement des mots sur lesquels la dictée a hésité : activé sauf si l'utilisateur l'a coupé dans Réglages. */
+function soulignerActif() {
+  return !mesBlocs || mesBlocs.reglage("souligner") !== false;
+}
+function appliquerSouligner() { $("calque").classList.toggle("cache", !soulignerActif()); }
+$("soulignerOn").addEventListener("change", (e) => {
+  const err = mesBlocs ? mesBlocs.regler("souligner", e.target.checked) : "Réglage indisponible.";
+  if (err) { message(err); e.target.checked = soulignerActif(); }
+  appliquerSouligner();
 });
 
 $("blocTri").addEventListener("change", (e) => {
