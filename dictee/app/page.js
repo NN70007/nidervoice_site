@@ -476,24 +476,33 @@ async function ouvrirBlocs() {
 
 /** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel ; sa première partie
  *  [à compléter] est ensuite sélectionnée. */
-/** Nombre d'insertions par bloc, gardé sur ce poste seulement (aucun texte, seulement les identifiants). */
-function utilisations() {
-  try { return JSON.parse(localStorage.getItem("nv-blocs-usage")) || {}; } catch { return {}; }
-}
-function compterBloc(id) {
-  const u = utilisations();
-  u[id] = (u[id] || 0) + 1;
-  try { localStorage.setItem("nv-blocs-usage", JSON.stringify(u)); } catch { /* stockage indisponible : ordre alphabétique */ }
-}
+/** Ordre des blocs : « perso » (ordre choisi en glissant, enregistré chiffré avec les blocs) ou « alpha ». */
 function triBlocs() {
   const alpha = (x, y) => x.titre.localeCompare(y.titre, "fr");
-  if ((mesBlocs && mesBlocs.reglage("tri")) !== "usage") return alpha;
-  const u = utilisations();
-  return (x, y) => (u[y.id] || 0) - (u[x.id] || 0) || alpha(x, y);
+  if ((mesBlocs && mesBlocs.reglage("tri")) === "alpha") return alpha;
+  const rang = new Map((mesBlocs && mesBlocs.reglage("ordre") || []).map((id, i) => [id, i]));
+  const tous = mesBlocs ? mesBlocs.liste().map((b) => b.id) : [];
+  const pos = (b) => rang.has(b.id) ? rang.get(b.id) : 1e6 + tous.indexOf(b.id); // nouveaux blocs à la fin
+  return (x, y) => pos(x) - pos(y);
+}
+
+/** Bloc qui suit `id` dans l'ordre complet (toutes catégories), ou null. */
+function suivantHorsOnglet(id) {
+  const ids = mesBlocs.liste().sort(triBlocs()).map((b) => b.id);
+  return ids[ids.indexOf(id) + 1] ?? null;
+}
+
+/** Place le bloc `id` juste avant `avant` (ou en fin de liste si null) et enregistre l'ordre. */
+function deplacerBloc(id, avant) {
+  const ids = mesBlocs.liste().sort(triBlocs()).map((b) => b.id).filter((x) => x !== id);
+  const i = avant ? ids.indexOf(avant) : -1;
+  ids.splice(i < 0 ? ids.length : i, 0, id);
+  const err = mesBlocs.regler("ordre", ids);
+  if (err) message(err);
+  afficherBlocs();
 }
 
 function insererBloc(b) {
-  compterBloc(b.id);
   const debut = Math.min(feuille.selectionStart, feuille.selectionEnd);
   insererLignes(b.texte, "Bloc « " + b.titre + " » inséré.");
   champSuivant(debut, feuille.selectionEnd);
@@ -570,6 +579,8 @@ function afficherBlocs() {
   const q = blocs.simple($("blocCherche").value);
   const vus = liste.filter((b) => b.cat === onglet && (!q || blocs.simple(b.titre + " " + b.texte).includes(q)))
     .sort(triBlocs());
+  const glisser = !q && mesBlocs && !mesBlocs.bloque() && mesBlocs.reglage("tri") !== "alpha";
+  $("blocListe").classList.toggle("deplacable", !!glisser);
   $("blocListe").replaceChildren(...vus.map((b) => {
     const li = document.createElement("li");
     const bouton = document.createElement("button");
@@ -579,7 +590,8 @@ function afficherBlocs() {
     const titre = document.createElement("b");
     titre.textContent = b.titre;
     bouton.append(titre);
-    bouton.addEventListener("mousedown", (e) => e.preventDefault()); // garde le curseur dans la feuille
+    // garde le curseur dans la feuille ; en « Mon ordre », le clic doit pouvoir lancer un glisser (la feuille garde alors sa sélection)
+    if (!glisser) bouton.addEventListener("mousedown", (e) => e.preventDefault());
     bouton.addEventListener("click", () => insererBloc(b));
     const modifier = document.createElement("button");
     modifier.type = "button";
@@ -589,6 +601,34 @@ function afficherBlocs() {
     modifier.textContent = "✎";
     modifier.addEventListener("click", () => ouvrirFenetreBloc(b));
     li.append(bouton, modifier);
+    if (glisser) {
+      li.draggable = true;
+      li.dataset.id = b.id;
+      li.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/x-nv-bloc", b.id); e.dataTransfer.effectAllowed = "move"; li.classList.add("glisse"); });
+      li.addEventListener("dragend", () => li.classList.remove("glisse"));
+      li.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("text/x-nv-bloc")) { e.preventDefault(); li.classList.add("cible"); } });
+      li.addEventListener("dragleave", () => li.classList.remove("cible"));
+      li.addEventListener("drop", (e) => {
+        li.classList.remove("cible");
+        const id = e.dataTransfer.getData("text/x-nv-bloc");
+        if (!id || id === b.id) return;
+        e.preventDefault();
+        const ordre = vus.map((x) => x.id);
+        // vers le bas : se place après la cible ; vers le haut : avant
+        const apres = ordre.indexOf(id) < ordre.indexOf(b.id);
+        deplacerBloc(id, apres ? (ordre[ordre.indexOf(b.id) + 1] ?? suivantHorsOnglet(b.id)) : b.id);
+      });
+      bouton.addEventListener("keydown", (e) => { // Alt + flèche : déplacer au clavier
+        if (!e.altKey || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const ordre = vus.map((x) => x.id), k = ordre.indexOf(b.id);
+        const haut = e.key === "ArrowUp" || e.key === "ArrowLeft";
+        if (haut && k > 0) deplacerBloc(b.id, ordre[k - 1]);
+        else if (!haut && k < ordre.length - 1) deplacerBloc(b.id, ordre[k + 2] ?? suivantHorsOnglet(ordre[k + 1]));
+        else return;
+        document.querySelector('.blocliste li[data-id="' + b.id + '"] .bloc')?.focus();
+      });
+    }
     return li;
   }));
   const vide = !vus.length;
@@ -896,7 +936,7 @@ $("smDefaut").addEventListener("click", () => {
 });
 $("reglagesBtn").addEventListener("click", () => {
   smAfficher(); smRemplir(); remplirRemplacements();
-  const tri = (mesBlocs && mesBlocs.reglage("tri")) || "alpha";
+  const tri = (mesBlocs && mesBlocs.reglage("tri")) || "perso";
   for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
 });
 $("blocTri").addEventListener("change", (e) => {

@@ -139,6 +139,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 .bloc{flex:1;min-width:0;height:30px;text-align:left;display:flex;align-items:center;padding:5px 8px;border-radius:7px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer;white-space:nowrap;overflow:hidden}
 .bloc:hover,.bloc:focus-visible{border-color:var(--accent-bord)}
 .bloc b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600}
+.blocliste.deplacable li{cursor:grab}.blocliste li.glisse{opacity:.4}.blocliste li.cible .bloc{border-color:var(--lien)}
 .blocliste .modif{position:absolute;right:2px;top:3px;width:24px;height:24px;opacity:0;background:var(--feuille)}
 .blocliste li:hover .modif,.blocliste .modif:focus-visible{opacity:1}
 
@@ -326,7 +327,7 @@ td.n{text-align:right;white-space:nowrap}
     <ol class="mode">
       <li><b>Dicter.</b> Cliquez dans la feuille là où le texte doit aller, puis <kbd>F2</kbd> (ou « Dicter »). Le texte s'écrit au curseur à chaque pause. Vous pouvez déplacer le curseur pendant la dictée.</li>
       <li><b>Indication.</b> Dans le logiciel de l'hôpital, <kbd>Windows</kbd> + <kbd>Maj</kbd> + <kbd>S</kbd> et encadrez l'indication. Revenez ici, cliquez où elle doit aller, puis <kbd>Ctrl+V</kbd>, n'importe où sur la page. « Indication : » et le texte lu s'écrivent au curseur. L'image est lue sur ce poste ; elle ne part pas sur Internet.</li>
-      <li><b>Blocs.</b> Un clic sur un bloc l'insère au curseur, ou dites « ajouter » + son nom. Pour en créer un : « + Nouveau ». Dans un bloc, écrivez entre crochets ce qui change d'un patient à l'autre, par exemple « Nodule de [taille] mm » : après l'insertion, dictez la valeur puis dites « suivant » (ou <kbd>Tab</kbd>) pour passer au crochet suivant.</li>
+      <li><b>Blocs.</b> Un clic sur un bloc l'insère au curseur, ou dites « ajouter » + son nom. Pour en créer un : « + Nouveau ». Pour changer leur ordre, glissez-les à leur place. Dans un bloc, écrivez entre crochets ce qui change d'un patient à l'autre, par exemple « Nodule de [taille] mm » : après l'insertion, dictez la valeur puis dites « suivant » (ou <kbd>Tab</kbd>) pour passer au crochet suivant.</li>
       <li><b>Mots soulignés.</b> Un mot souligné d'une vague est un mot sur lequel la reconnaissance a hésité : relisez-le.</li>
       <li><b>Corrections.</b> Quand vous corrigez un mot à la main, la page propose de le remplacer toujours. La liste se modifie dans Réglages.</li>
       <li><b>SpeechMike.</b> Le bouton « SpeechMike » de la barre donne les boutons du micro à cette page ; cliquez à nouveau pour les rendre au logiciel de l'hôpital. Le rôle de chaque bouton se choisit dans Réglages.</li>
@@ -374,10 +375,10 @@ td.n{text-align:right;white-space:nowrap}
     <hr class="sep">
     <h3>Ordre des blocs</h3>
     <fieldset class="tri" id="blocTri"><legend class="lecteur">Ordre des blocs</legend>
-      <label><input type="radio" name="blocTri" value="alpha" checked> Alphabétique</label>
-      <label><input type="radio" name="blocTri" value="usage"> Les plus utilisés en premier</label>
+      <label><input type="radio" name="blocTri" value="perso" checked> Mon ordre</label>
+      <label><input type="radio" name="blocTri" value="alpha"> Alphabétique</label>
     </fieldset>
-    <p class="note">L'utilisation est comptée sur ce poste.</p>
+    <p class="note">« Mon ordre » : dans la liste, attrapez un bloc et glissez-le à sa place (au clavier : <kbd>Alt</kbd> + flèches). L'ordre est le même sur tous vos postes.</p>
     <hr class="sep">
     <h3>SpeechMike</h3>
     <p>Le bouton « SpeechMike » de la barre donne le micro à cette page ; cliquez à nouveau pour le rendre au logiciel de l'hôpital. Pendant qu'il est activé, évitez de dicter en même temps dans l'autre logiciel.</p>
