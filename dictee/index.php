@@ -315,7 +315,7 @@ td.n{text-align:right;white-space:nowrap}
     <button type="submit" id="unlockBtn" class="bouton">Déverrouiller</button>
     <div id="loadBox" class="cache" aria-live="polite">
       <div class="ms-tete"><span id="loadTitre">Mise en service de NiderVoice</span><span id="loadPct">0 %</span></div>
-      <p class="ms-intro">Dictée vocale<span id="loadOcr"> et lecture de texte dans les images</span>, entièrement sur ce poste.</p>
+      <p class="ms-intro">Dictée vocale<span id="loadOcr"> et lecture de texte dans les images</span> : NiderVoice fonctionne entièrement sur ce poste. Ses moteurs d'IA y sont installés maintenant.</p>
       <div class="ms-piste"><div class="ms-barre" id="loadBar"></div></div>
       <ol class="ms-etapes">
         <li id="ms0"><div class="ms-nom"><span class="ms-ic" aria-hidden="true">1</span>Accès autorisé</div><span class="ms-dt">Votre phrase secrète déverrouille NiderVoice ici. Elle n'est jamais transmise.</span></li>
