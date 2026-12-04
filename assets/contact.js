@@ -106,7 +106,7 @@
       t.addEventListener("click", function (e) {
         var f = forms[0], s = f.querySelector('select[data-cf="objet"]'); if (!s) return;
         e.preventDefault(); s.value = t.getAttribute("data-cf-objet"); avis(f);
-        f.scrollIntoView({ behavior: "smooth", block: "center" });
+        var c = f.closest("[id]") || f; c.scrollIntoView({ behavior: "smooth", block: "start" });
         var p = f.querySelector("[data-cf]"); if (p) setTimeout(function () { try { p.focus({ preventScroll: true }); } catch (x) { p.focus(); } }, 350);
       });
     });
