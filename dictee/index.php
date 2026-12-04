@@ -168,6 +168,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 @media (max-width:900px){#blocs{max-width:none;position:static;max-height:none}}
 
 /* Fenêtres */
+.interrupteur{display:flex;align-items:center;gap:8px;font-weight:400}
 .tri{border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap}.tri label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 .mode{margin:0 0 8px;padding-left:1.3em;display:grid;gap:10px;font-size:14.5px;line-height:1.5}.mode b{font-weight:600}
 dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -232,7 +233,7 @@ td.n{text-align:right;white-space:nowrap}
 @media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:80px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
 </style>
 <?php if ($s): ?>
-<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') ?>"></script>
+<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') + $v('accords.js') ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -328,7 +329,7 @@ td.n{text-align:right;white-space:nowrap}
       <li><b>Dicter.</b> Cliquez dans la feuille là où le texte doit aller, puis <kbd>F2</kbd> (ou « Dicter »). Le texte s'écrit au curseur à chaque pause. Vous pouvez déplacer le curseur pendant la dictée.</li>
       <li><b>Indication.</b> Dans le logiciel de l'hôpital, <kbd>Windows</kbd> + <kbd>Maj</kbd> + <kbd>S</kbd> et encadrez l'indication. Revenez ici, cliquez où elle doit aller, puis <kbd>Ctrl+V</kbd>, n'importe où sur la page. « Indication : » et le texte lu s'écrivent au curseur. L'image est lue sur ce poste ; elle ne part pas sur Internet.</li>
       <li><b>Blocs.</b> Un clic sur un bloc l'insère au curseur, ou dites « ajouter » + son nom. Pour en créer un : « + Nouveau ». Pour changer leur ordre, glissez-les à leur place. Dans un bloc, écrivez entre crochets ce qui change d'un patient à l'autre, par exemple « Nodule de [taille] mm » : après l'insertion, dictez la valeur puis dites « suivant » (ou <kbd>Tab</kbd>) pour passer au crochet suivant.</li>
-      <li><b>Mots soulignés.</b> Un mot souligné d'une vague est un mot sur lequel la reconnaissance a hésité : relisez-le.</li>
+      <li><b>Mots soulignés.</b> Un mot souligné d'une vague est un mot sur lequel la reconnaissance a hésité, ou un accord du pluriel à vérifier : relisez-le. Les accords certains (« multiples plage » → « plages ») sont faits tout seuls.</li>
       <li><b>Corrections.</b> Quand vous corrigez un mot à la main, la page propose de le remplacer toujours. La liste se modifie dans Réglages.</li>
       <li><b>SpeechMike.</b> Le bouton « SpeechMike » de la barre donne les boutons du micro à cette page ; cliquez à nouveau pour les rendre au logiciel de l'hôpital. Le rôle de chaque bouton se choisit dans Réglages.</li>
       <li><b>Copier.</b> <kbd>F4</kbd> copie tout le texte, à coller dans le compte rendu.</li>
@@ -386,6 +387,10 @@ td.n{text-align:right;white-space:nowrap}
     <p class="note">Appuyez sur un bouton du micro pendant que cette fenêtre est ouverte : sa ligne s'allume (rien d'autre ne se passe).</p>
     <table class="sm-table"><tbody id="smListe"></tbody></table>
     <div class="ligne"><button type="button" class="bouton leger petit" id="smDefaut">Revenir aux réglages de départ</button><span id="smMsg" class="note"></span></div>
+    <hr class="sep">
+    <h3>Accords du pluriel</h3>
+    <label class="interrupteur"><input type="checkbox" id="accordsOn" checked> Accords simples (recommandé)</label>
+    <p class="note">Après « multiples », « plusieurs », « des », « deux »… le mot qui suit est mis au pluriel (« multiples plage » → « multiples plages »). Quand l'accord dépend du sens (« plages d'hypersignal périventriculaire »), rien n'est changé : le mot est souligné, à vous de décider.</p>
     <hr class="sep">
     <h3>Corrections automatiques</h3>
     <p>Chaque mot de la liste est remplacé dès qu'il est dicté. Ajoutez-en ici, ou acceptez la proposition qui apparaît quand vous corrigez un mot dans la feuille.</p>

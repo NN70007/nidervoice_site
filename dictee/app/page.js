@@ -12,6 +12,7 @@ import * as ocr from "./ocr.js?v=1";
 import * as remp from "./remplacements.js?v=1";
 import * as soulignes from "./soulignes.js?v=1";
 import * as sm from "./speechmike.js?v=1";
+import * as accords from "./accords.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const feuille = $("text");
@@ -152,6 +153,11 @@ function inserer(brut, douteux = []) {
   const r = moteur.mettreEnForme(brut, true);
   if (!r.text && !(r.actions || []).length) return;
   for (const a of r.actions || []) if (a === "delete_last_sentence") avant = sansDernierePhrase(avant);
+  if (r.text && accordsActifs()) {
+    const ac = accords.accorder(avant, r.text);
+    r.text = ac.texte;
+    douteux = douteux.concat(ac.verifier); // « accord à vérifier » : même soulignement que les mots douteux
+  }
   let nouveau = joindre(avant, r.text);
   if (nouveau !== avant && apres && /^[\p{L}\p{N}(«]/u.test(apres) && !/\s$/.test(nouveau)) nouveau += " ";
   if (nouveau !== valeur.slice(0, debut) || fin > debut) {
@@ -938,7 +944,17 @@ $("reglagesBtn").addEventListener("click", () => {
   smAfficher(); smRemplir(); remplirRemplacements();
   const tri = (mesBlocs && mesBlocs.reglage("tri")) || "perso";
   for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
+  $("accordsOn").checked = accordsActifs();
 });
+/** Accords simples du pluriel : activés sauf si l'utilisateur les a coupés dans Réglages. */
+function accordsActifs() {
+  return !mesBlocs || mesBlocs.reglage("accords") !== false;
+}
+$("accordsOn").addEventListener("change", (e) => {
+  const err = mesBlocs ? mesBlocs.regler("accords", e.target.checked) : "Réglage indisponible.";
+  if (err) { message(err); e.target.checked = accordsActifs(); }
+});
+
 $("blocTri").addEventListener("change", (e) => {
   const err = mesBlocs ? mesBlocs.regler("tri", e.target.value) : "Blocs indisponibles.";
   if (err) message(err);
