@@ -168,6 +168,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 @media (max-width:900px){#blocs{max-width:none;position:static;max-height:none}}
 
 /* Fenêtres */
+.mode{margin:0 0 8px;padding-left:1.3em;display:grid;gap:10px;font-size:14.5px;line-height:1.5}.mode b{font-weight:600}
 dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog.large{width:min(46rem,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(5,8,13,.45)}
@@ -239,7 +240,7 @@ td.n{text-align:right;white-space:nowrap}
 <?php if ($s): ?>
   <div class="outils">
     <label class="lum" title="Assombrit tout l'écran ; le texte de la feuille reste lisible"><?= $icone('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') ?><span class="lum-tx">Luminosité</span><input type="range" id="lum" min="0" max="100" step="1" value="100" aria-label="Luminosité de l'écran"><output id="lumTx">100 %</output></label>
-    <button type="button" class="icone" id="aideBtn" title="Commandes vocales" aria-label="Commandes vocales"><?= $icone('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/>') ?></button>
+    <button type="button" class="bouton leger petit" id="aideBtn">Mode d'emploi</button>
     <button type="button" class="icone" id="theme" title="Mode nuit" aria-label="Mode nuit" aria-pressed="false"><span class="lune"><?= $icone('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>') ?></span><span class="soleil"><?= $icone('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') ?></span></button>
     <button type="button" class="icone" id="reglagesBtn" title="Réglages" aria-label="Réglages"><?= $icone('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') ?></button>
   </div>
@@ -297,8 +298,8 @@ td.n{text-align:right;white-space:nowrap}
       <section class="ocr" aria-label="Indication depuis une image">
         <div class="titre-panneau"><h2><em>Indication</em></h2><div class="ocr-moteur"><span id="ocrMoteursTx"></span> · <button type="button" class="lien" id="ocrChanger" aria-expanded="false" aria-controls="ocrChoix">changer</button></div></div>
         <div id="ocrDepot" class="depot" tabindex="0" role="button" aria-describedby="ocrAide">
-          <b>Coller la capture <kbd>Ctrl+V</kbd></b>
-          <span id="ocrAide">ou la déposer · lue sur ce poste</span>
+          <b><kbd>Ctrl+V</kbd> n'importe où</b>
+          <span id="ocrAide">ou glisser l'image ici</span>
         </div>
         <div id="ocrChoix" class="ocr-choix cache" role="group" aria-label="Moteurs de lecture"></div>
         <div id="ocrApercu" class="ocr-apercu cache"><img id="ocrImg" alt="Image de l'indication"><button type="button" class="icone petit" id="ocrFermer" aria-label="Retirer l'image">×</button></div>
@@ -319,10 +320,20 @@ td.n{text-align:right;white-space:nowrap}
   <div id="errBox" class="flash erreur cache" role="alert"></div>
 </div>
 
-<dialog id="aide">
-  <div class="fen-tete"><h2>Commandes vocales</h2><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
+<dialog id="aide" class="large">
+  <div class="fen-tete"><h2>Mode d'emploi</h2><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
   <div class="fen-corps">
-    <p>Dites la ponctuation : le texte s'écrit à l'endroit du curseur, à chaque pause.</p>
+    <ol class="mode">
+      <li><b>Dicter.</b> Cliquez dans la feuille là où le texte doit aller, puis <kbd>F2</kbd> (ou « Dicter »). Le texte s'écrit au curseur à chaque pause. Vous pouvez déplacer le curseur pendant la dictée.</li>
+      <li><b>Indication.</b> Dans le logiciel de l'hôpital, <kbd>Windows</kbd> + <kbd>Maj</kbd> + <kbd>S</kbd> et encadrez l'indication. Revenez ici, cliquez où elle doit aller, puis <kbd>Ctrl+V</kbd>, n'importe où sur la page. « Indication : » et le texte lu s'écrivent au curseur. L'image est lue sur ce poste ; elle ne part pas sur Internet.</li>
+      <li><b>Blocs.</b> Un clic sur un bloc l'insère au curseur, ou dites « ajouter » + son nom. Pour en créer un : « + Nouveau ». Dans un bloc, écrivez entre crochets ce qui change d'un patient à l'autre, par exemple « Nodule de [taille] mm » : après l'insertion, dictez la valeur puis dites « suivant » (ou <kbd>Tab</kbd>) pour passer au crochet suivant.</li>
+      <li><b>Mots soulignés.</b> Un mot souligné d'une vague est un mot sur lequel la reconnaissance a hésité : relisez-le.</li>
+      <li><b>Corrections.</b> Quand vous corrigez un mot à la main, la page propose de le remplacer toujours. La liste se modifie dans Réglages.</li>
+      <li><b>SpeechMike.</b> Le bouton « SpeechMike » de la barre donne les boutons du micro à cette page ; cliquez à nouveau pour les rendre au logiciel de l'hôpital. Le rôle de chaque bouton se choisit dans Réglages.</li>
+      <li><b>Copier.</b> <kbd>F4</kbd> copie tout le texte, à coller dans le compte rendu.</li>
+    </ol>
+    <h3>Commandes vocales</h3>
+    <p>Dites la ponctuation :</p>
     <dl class="cmd">
       <dt>« point »</dt><dd>.</dd>
       <dt>« virgule »</dt><dd>,</dd>
