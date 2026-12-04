@@ -84,6 +84,7 @@ function appliquerTaille(t) {
   taille = Math.min(28, Math.max(14, t));
   feuille.style.setProperty("--taille", taille + "px");
   $("taille").textContent = taille + " px";
+  $("rgApercu").style.fontSize = taille + "px";
   ecrire("nv-taille", String(taille));
 }
 appliquerTaille(taille);
@@ -95,6 +96,25 @@ $("plus").addEventListener("click", () => appliquerTaille(taille + 2));
 for (const [bouton, fenetre] of [["aideBtn", "aide"], ["reglagesBtn", "reglages"], ["reseau", "reseauFen"]]) {
   $(bouton).addEventListener("click", () => { if (fenetre === "reseauFen") remplirReseau(); $(fenetre).showModal(); });
 }
+/* Réglages : quatre sections, une seule visible (onglets, flèches du clavier). */
+const rgOnglets = [...document.querySelectorAll(".rg-nav [role=tab]")];
+function rgMontrer(o, focus) {
+  for (const x of rgOnglets) {
+    const actif = x === o;
+    x.setAttribute("aria-selected", String(actif));
+    x.tabIndex = actif ? 0 : -1;
+    $(x.getAttribute("aria-controls")).hidden = !actif;
+  }
+  if (focus) o.focus();
+}
+rgOnglets.forEach((o, i) => {
+  o.addEventListener("click", () => rgMontrer(o));
+  o.addEventListener("keydown", (e) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); rgMontrer(rgOnglets[(i + d + rgOnglets.length) % rgOnglets.length], true); }
+  });
+});
+
 for (const f of document.querySelectorAll("dialog")) {
   f.addEventListener("click", (e) => { if (e.target === f || e.target.closest("[data-fermer]")) f.close(); });
   f.addEventListener("close", () => feuille.focus());
@@ -1073,6 +1093,15 @@ function resumeCalibrage(c) {
     + (variantes.length ? " · variante" + (variantes.length > 1 ? "s" : "") + " : « " + variantes.join(" », « ") + " »" : "");
 }
 
+function majCalResume() {
+  const faites = COMMANDES.filter((c) => mesCalibrages()[c]).length;
+  $("calResume").textContent = faites ? faites + " sur " + COMMANDES.length + " calibrées" : "Aucune calibrée pour l'instant";
+}
+$("calOuvrir").addEventListener("click", () => {
+  $("dicoOuvrir").click();
+  $("calTitre").scrollIntoView({ block: "start" });
+});
+
 function remplirCalibrage() {
   $("calListe").replaceChildren(...COMMANDES.map((c, i) => {
     const tr = document.createElement("tr");
@@ -1175,7 +1204,7 @@ function smAfficher() {
 function smRemplir() {
   const r = smReglage();
   const options = [...ACTIONS, ...(mesBlocs ? mesBlocs.liste().map((b) => ["bloc:" + b.id, "Insérer « " + b.titre + " »"]) : [])];
-  $("smListe").replaceChildren(...sm.BOUTONS.map(([nom, libelle]) => {
+  const lignes = sm.BOUTONS.map(([nom, libelle]) => {
     const tr = document.createElement("tr");
     tr.dataset.bouton = nom;
     const a = document.createElement("td");
@@ -1191,13 +1220,22 @@ function smRemplir() {
     });
     b.append(s);
     tr.append(a, b);
-    return tr;
-  }));
+    return [tr, s.value !== "rien"];
+  });
+  // Les boutons qui ont une action d'abord ; les autres sont rangés dans « Autres boutons ».
+  $("smListe").replaceChildren(...lignes.filter(([, utile]) => utile).map(([tr]) => tr));
+  const autres = lignes.filter(([, utile]) => !utile).map(([tr]) => tr);
+  $("smAutres").replaceChildren(...autres);
+  $("smAutresPli").classList.toggle("cache", !autres.length);
+  $("smAutresTx").textContent = "Autres boutons (" + autres.length + ") : aucune action";
 }
 
 function smAppui(nom) {
   if ($("reglages").open) { // fenêtre des réglages ouverte : on montre seulement quel bouton a été pressé
-    for (const tr of $("smListe").children) tr.classList.toggle("appui", tr.dataset.bouton === nom);
+    for (const tr of [...$("smListe").children, ...$("smAutres").children]) {
+      tr.classList.toggle("appui", tr.dataset.bouton === nom);
+      if (tr.dataset.bouton === nom && tr.parentElement.id === "smAutres") $("smAutresPli").open = true;
+    }
     return;
   }
   if (!smActif || !pret) return;
@@ -1227,7 +1265,10 @@ $("smDefaut").addEventListener("click", () => {
 });
 $("reglagesBtn").addEventListener("click", () => {
   smAfficher(); smRemplir(); remplirRemplacements();
-  $("effacerConfirmer").classList.add("cache"); $("effacerMsg").textContent = "";
+  $("effacerConfirmer").classList.add("cache"); $("effacerDonnees").classList.remove("cache");
+  $("effacerMsg").textContent = "Sur tous vos postes. Une confirmation est demandée.";
+  majCalResume();
+  document.querySelector(".rg-nav [aria-selected=true]").focus();
   const tri = (mesBlocs && mesBlocs.reglage("tri")) || "perso";
   for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
   $("accordsOn").checked = accordsActifs();
@@ -1236,7 +1277,7 @@ $("reglagesBtn").addEventListener("click", () => {
 /* ---------- Effacement de mes données ---------- */
 
 $("effacerDonnees").addEventListener("click", () => {
-  $("effacerConfirmer").classList.remove("cache");
+  $("effacerConfirmer").classList.remove("cache"); $("effacerDonnees").classList.add("cache");
   $("effacerMsg").textContent = "Tous vos blocs et réglages seront supprimés, sur tous vos postes. Ce n'est pas réversible.";
 });
 $("effacerConfirmer").addEventListener("click", async () => {

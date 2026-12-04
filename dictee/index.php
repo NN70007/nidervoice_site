@@ -52,7 +52,7 @@ $icone = static fn(string $d): string => '<svg viewBox="0 0 24 24" width="20" he
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Display;font-weight:300;font-display:swap;src:url(/assets/fonts/source-serif-4-latin-300-normal.woff2) format('woff2')}
 /* Jour : papier clair, encre bleu nuit du logo. Nuit : très sombre, sans couleur vive (le moins de lumière possible). */
-:root{--fond:#EEF1F5;--feuille:#FFFFFF;--barre:#FFFFFF;--encre:#17202B;--doux:#5A6777;--pale:#8995A4;--trait:#D9DFE7;--accent:#0C447C;--accent-tx:#FFFFFF;--accent-bord:#0C447C;--rec-tx:#FFFFFF;--toast:#17202B;--toast-tx:#EEF1F5;--vu-v:#2A8A5C;--vu-j:#C9A227;--vu-r:#C2362F;--lien:#1F5FA3;--rec:#C2362F;--ok:#2A8A5C;--alerte:#B26B00;--ombre:0 1px 2px rgba(23,32,43,.06),0 8px 24px rgba(23,32,43,.06);color-scheme:light}
+:root{--fond:#EEF1F5;--feuille:#FFFFFF;--barre:#FFFFFF;--encre:#17202B;--doux:#5A6777;--pale:#8995A4;--trait:#D9DFE7;--accent:#0C447C;--accent-tx:#FFFFFF;--accent-bord:#0C447C;--rec-tx:#FFFFFF;--toast:#17202B;--toast-tx:#EEF1F5;--vu-v:#2A8A5C;--vu-j:#C9A227;--vu-r:#C2362F;--lien:#1F5FA3;--rec:#C2362F;--ok:#2A8A5C;--alerte:#B26B00;--ombre:0 1px 2px rgba(23,32,43,.06),0 8px 24px rgba(23,32,43,.06);--ombre-fen:0 1px 2px rgba(23,32,43,.08),0 12px 28px rgba(23,32,43,.14),0 36px 90px rgba(23,32,43,.20);--t-titre:18px;--t-section:15px;--t-texte:14px;--t-aide:13px;color-scheme:light}
 :root[data-theme=dark]{--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.45),0 22px 50px rgba(0,0,0,.6);--ombre-fen:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.5),0 28px 70px rgba(0,0,0,.7);color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fond:#07090E;--feuille:#0E141E;--barre:#0E141E;--encre:#BAC4D0;--doux:#8995A4;--pale:#6B7787;--trait:rgba(255,255,255,.08);--accent:#142033;--accent-tx:#AFC0D4;--accent-bord:rgba(90,140,200,.30);--lien:#8CB4DA;--rec:#6E2C29;--rec-tx:#E3C0BC;--ok:#4F8F6B;--alerte:#B98450;--toast:#1A2638;--toast-tx:#C9D3DE;--vu-v:#4F8F6B;--vu-j:#A8963E;--vu-r:#A8443E;--ombre:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.45),0 22px 50px rgba(0,0,0,.6);--ombre-fen:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.5),0 28px 70px rgba(0,0,0,.7);color-scheme:dark}}
 *{box-sizing:border-box}
@@ -239,12 +239,64 @@ dialog.inactif h2{margin:0 0 8px;font-size:18px;font-weight:500}
 dialog.inactif p{color:var(--doux);margin:0 0 16px}
 #inactifReste{font-variant-numeric:tabular-nums;color:var(--encre)}
 dialog.large{width:min(46rem,calc(100vw - 32px))}
-dialog::backdrop{background:rgba(5,8,13,.45)}
+dialog::backdrop{background:rgba(5,8,13,.36);-webkit-backdrop-filter:blur(8px) saturate(.85);backdrop-filter:blur(8px) saturate(.85)}
 .fen-tete{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 6px}
-.fen-tete h2{margin:0;font-family:Display,Georgia,serif;font-weight:300;font-size:24px;letter-spacing:-.01em}
+.fen-tete h2{margin:0;font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:var(--t-titre)}
 .fen-corps{padding:6px 22px 22px}
-.fen-corps h3{font-size:14px;font-weight:600;margin:18px 0 8px}
-.fen-corps p{margin:0 0 10px;font-size:14.5px;color:var(--doux)}
+.fen-corps h3{font-size:var(--t-section);font-weight:500;margin:18px 0 8px}
+.fen-corps p{margin:0 0 10px;font-size:var(--t-texte);color:var(--doux)}
+dialog .note{font-size:var(--t-aide)}
+/* Réglages : navigation à gauche, une section à la fois, lignes uniformes (libellé et aide à gauche, contrôle à droite). */
+dialog.rg{width:min(50rem,calc(100vw - 32px));height:min(36rem,calc(100vh - 48px))}
+dialog.rg[open]{display:flex;flex-direction:column}
+.rg-tete{padding:16px 22px 14px;border-bottom:1px solid var(--trait)}
+.rg-compte{margin:2px 0 0;font-size:var(--t-aide);color:var(--doux)}
+.rg-cadre{flex:1;min-height:0;display:grid;grid-template-columns:12rem minmax(0,1fr)}
+.rg-nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px;border-right:1px solid var(--trait)}
+.rg-nav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--doux);font:400 var(--t-texte) Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.rg-nav button:hover{background:var(--fond);color:var(--encre)}
+.rg-nav button[aria-selected=true]{background:color-mix(in srgb,var(--lien) 14%,transparent);color:var(--lien);font-weight:500}
+.rg-nav button:focus-visible{outline:2px solid var(--lien);outline-offset:-2px}
+.rg-volets{overflow:auto;padding:16px 24px 20px}
+.rg-volets h3{font-size:var(--t-section);font-weight:500;margin:0 0 6px;color:var(--encre)}
+.rg-l{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-height:52px;margin:0;padding:10px 0;border:0;border-top:1px solid var(--trait);font-weight:400}
+button.rg-l{background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0}
+button.rg-l:hover .rg-act,button.rg-l:focus-visible .rg-act{color:var(--lien)}
+button.rg-l:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
+.rg-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rg-nom{font-size:var(--t-texte);color:var(--encre)}
+.rg-aide,.rg-note{font-size:var(--t-aide);color:var(--doux);line-height:1.45}
+.rg-note{margin:10px 0}
+.rg-act{display:flex;align-items:center;gap:6px;flex:none;font-size:var(--t-texte);color:var(--doux);white-space:nowrap}
+.rg-chev{font-size:20px;line-height:1}
+.rg-taille{display:flex;align-items:center;gap:8px;flex:none}.rg-taille output{min-width:3.6em;text-align:center;font-size:var(--t-texte)}
+.rg-taille .bouton{min-width:44px}
+.rg-apercu{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--fond);color:var(--encre);line-height:1.6;overflow-wrap:break-word}
+.rg-bascule{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:24px;margin:0;border-radius:12px;background:var(--pale);position:relative;cursor:pointer;transition:background .15s}
+.rg-bascule::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.rg-bascule:checked{background:var(--lien)}.rg-bascule:checked::after{transform:translateX(16px)}
+.rg-bascule:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
+.rg-seg{display:flex;flex:none;gap:2px;margin:0;padding:2px;border:1px solid var(--trait);border-radius:10px}
+.rg-seg label{margin:0;font-weight:400;cursor:pointer}
+.rg-seg input{position:absolute;opacity:0;pointer-events:none}
+.rg-seg span{display:block;padding:6px 12px;border-radius:8px;font-size:var(--t-aide);color:var(--doux)}
+.rg-seg input:checked+span{background:var(--lien);color:var(--feuille)}
+.rg-seg input:focus-visible+span{outline:2px solid var(--lien);outline-offset:1px}
+.rg-etat{flex:none;max-width:16rem;text-align:right;font-size:var(--t-aide);color:var(--doux)}
+.rg .sm-table{width:100%;margin:4px 0 8px;border-collapse:collapse}.rg .sm-table td{padding:7px 0;border-top:1px solid var(--trait);font-size:var(--t-texte)}.rg .sm-table td:last-child{text-align:right}
+.rg .sm-table select{font-size:var(--t-texte)}
+.rg-plie{border-top:1px solid var(--trait)}
+.rg-plie summary{padding:14px 0;font-size:var(--t-texte);font-weight:400;color:var(--encre)}
+.rg-plie form{margin:0 0 14px}
+.rg-plie .sm-table{margin-top:0}
+.rg-pied-volet{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:var(--t-aide)}
+.rg-danger{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--vu-r) 45%,transparent);border-radius:12px}
+.rg-danger-bt{display:flex;gap:8px;flex:none}
+.bouton.danger{color:var(--vu-r);border-color:color-mix(in srgb,var(--vu-r) 45%,transparent)}
+.bouton.danger.plein{background:var(--vu-r);border-color:var(--vu-r);color:#fff}
+.rg-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-top:1px solid var(--trait)}
+.rg-pied .rg-note{margin:0}
+@media (max-width:640px){dialog.rg{height:calc(100vh - 32px)}.rg-cadre{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.rg-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--trait)}.rg-nav button{white-space:nowrap;padding:8px 10px}.rg-nav svg{display:none}.rg-l:has(.rg-bascule){flex-wrap:nowrap}.rg-volets{padding:14px 18px}.rg-l,.rg-danger{flex-wrap:wrap}.rg-etat{text-align:left;max-width:none}}
 .cmd{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:8px 0 0;font-size:15px}
 .cmd dt{font-weight:500}.cmd dd{margin:0;color:var(--doux)}
 .ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -456,57 +508,65 @@ td.n{text-align:right;white-space:nowrap}
   </div>
 </dialog>
 
-<dialog id="reglages">
-  <div class="fen-tete"><h2>Réglages</h2><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
-  <div class="fen-corps">
-    <h3>Taille du texte</h3>
-    <div class="ligne"><button type="button" class="bouton leger" id="moins" aria-label="Texte plus petit">A−</button><output id="taille">18 px</output><button type="button" class="bouton leger" id="plus" aria-label="Texte plus grand">A+</button></div>
-    <hr class="sep">
-    <details>
-      <summary>Changer ma phrase secrète</summary>
-      <form id="changeForm">
-        <div><label for="p1">Nouvelle phrase (au moins 20 caractères)</label><input type="password" id="p1" minlength="20" required autocomplete="new-password"></div>
-        <div><label for="p2">Répéter la nouvelle phrase</label><input type="password" id="p2" minlength="20" required autocomplete="new-password"></div>
-        <div class="ligne"><button type="submit" class="bouton">Enregistrer</button><span id="changeMsg" class="note"></span></div>
-      </form>
-    </details>
-    <hr class="sep">
-    <h3>Ordre des blocs</h3>
-    <fieldset class="tri" id="blocTri"><legend class="lecteur">Ordre des blocs</legend>
-      <label><input type="radio" name="blocTri" value="perso" checked> Mon ordre</label>
-      <label><input type="radio" name="blocTri" value="alpha"> Alphabétique</label>
-    </fieldset>
-    <p class="note">« Mon ordre » : dans la liste, attrapez un bloc et glissez-le à sa place (au clavier : <kbd>Alt</kbd> + flèches). L'ordre est le même sur tous vos postes.</p>
-    <hr class="sep">
-    <h3>SpeechMike</h3>
-    <p>Le bouton « SpeechMike » de la barre donne le micro à cette page ; cliquez à nouveau pour le rendre au logiciel de l'hôpital. Pendant qu'il est activé, évitez de dicter en même temps dans l'autre logiciel.</p>
-    <p id="smEtat" class="note"></p>
-    <p class="note">Appuyez sur un bouton du micro pendant que cette fenêtre est ouverte : sa ligne s'allume (rien d'autre ne se passe).</p>
-    <table class="sm-table"><tbody id="smListe"></tbody></table>
-    <div class="ligne"><button type="button" class="bouton leger petit" id="smDefaut">Revenir aux réglages de départ</button><span id="smMsg" class="note"></span></div>
-    <hr class="sep">
-    <h3>Relecture</h3>
-    <label class="interrupteur"><input type="checkbox" id="soulignerOn" checked> Souligner les mots sur lesquels la dictée a hésité</label>
-    <p class="note">Un trait ondulé repère les mots que la dictée a reconnus avec peu de certitude, pour vous aider à les relire en priorité. Un mot corrigé à la main cesse d'être souligné.</p>
-    <hr class="sep">
-    <h3>Accords du pluriel</h3>
-    <label class="interrupteur"><input type="checkbox" id="accordsOn" checked> Accords simples (recommandé)</label>
-    <p class="note">Après « multiples », « plusieurs », « des », « deux »… le mot qui suit est mis au pluriel (« multiples plage » → « multiples plages »). Quand l'accord dépend du sens, rien n'est changé.</p>
-    <hr class="sep">
-    <h3>Mon dictionnaire</h3>
-    <p>Vos corrections personnelles et vos commandes calibrées : chaque mot de la liste est remplacé dès qu'il est dicté.</p>
-    <div class="ligne"><button type="button" class="bouton leger" id="dicoOuvrir">Ouvrir mon dictionnaire</button><span class="note" id="dicoResume"></span></div>
-    <hr class="sep">
-    <p>Un mot mal reconnu ? Corrigez-le dans la feuille : il apparaît dans la <button type="button" class="lien" id="ficheOuvrir">fiche des mots à apprendre</button>.</p>
-    <hr class="sep">
-    <h3>Mes données</h3>
-    <p class="note">Vos blocs et réglages sont chiffrés avant d'être enregistrés : le serveur ne peut pas les lire. Ils sont effacés automatiquement 12 mois après votre dernière utilisation.</p>
-    <div class="ligne"><button type="button" class="bouton leger" id="effacerDonnees">Supprimer mes blocs et réglages</button>
-    <button type="button" class="bouton leger cache" id="effacerConfirmer">Confirmer : tout supprimer</button><span id="effacerMsg" class="note"></span></div>
-    <hr class="sep">
-    <p id="tech"></p>
-    <form method="post" id="sortie"><input type="hidden" name="action" value="logout"><input type="hidden" name="raison" id="sortieRaison" value=""><input type="hidden" name="csrf" value="<?= h($s['csrf']) ?>"><button type="submit" class="bouton leger">Se déconnecter</button></form>
+<dialog id="reglages" class="rg">
+  <div class="fen-tete rg-tete"><div><h2>Réglages</h2><p class="rg-compte">Compte : <?= h($s['email'] ?? '') ?></p></div><button type="button" class="icone" data-fermer aria-label="Fermer"><?= $icone('<path d="M6 6l12 12M18 6L6 18"/>') ?></button></div>
+  <div class="rg-cadre">
+    <div class="rg-nav" role="tablist" aria-label="Sections des réglages">
+      <button type="button" role="tab" id="rgT-aff" aria-controls="rg-aff" aria-selected="true"><?= $icone('<path d="M4 7V5h16v2M9 19h6M12 5v14"/>') ?>Affichage</button>
+      <button type="button" role="tab" id="rgT-dic" aria-controls="rg-dic" aria-selected="false" tabindex="-1"><?= $icone('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') ?>Dictée</button>
+      <button type="button" role="tab" id="rgT-mic" aria-controls="rg-mic" aria-selected="false" tabindex="-1"><?= $icone('<rect x="8" y="2" width="8" height="14" rx="3"/><path d="M12 16v5M9 21h6"/>') ?>Micro</button>
+      <button type="button" role="tab" id="rgT-cpt" aria-controls="rg-cpt" aria-selected="false" tabindex="-1"><?= $icone('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>') ?>Compte</button>
+    </div>
+    <div class="rg-volets">
+      <section id="rg-aff" role="tabpanel" aria-labelledby="rgT-aff">
+        <h3>Affichage</h3>
+        <div class="rg-l"><div class="rg-tx"><span class="rg-nom">Taille du texte</span><span class="rg-aide">Dans la feuille de dictée</span></div>
+          <div class="rg-taille"><button type="button" class="bouton leger petit" id="moins" aria-label="Texte plus petit">A−</button><output id="taille">18 px</output><button type="button" class="bouton leger petit" id="plus" aria-label="Texte plus grand">A+</button></div></div>
+        <p class="rg-apercu" id="rgApercu">Pas d'épanchement articulaire. Ligaments croisés intacts.</p>
+        <label class="rg-l"><span class="rg-tx"><span class="rg-nom">Souligner les hésitations</span><span class="rg-aide">Un trait ondulé repère les mots reconnus avec peu de certitude, à relire en priorité.</span></span><input type="checkbox" class="rg-bascule" id="soulignerOn" checked></label>
+        <label class="rg-l"><span class="rg-tx"><span class="rg-nom">Accords simples du pluriel</span><span class="rg-aide">« multiples plage » devient « multiples plages ». Quand l'accord dépend du sens, rien n'est changé.</span></span><input type="checkbox" class="rg-bascule" id="accordsOn" checked></label>
+      </section>
+      <section id="rg-dic" role="tabpanel" aria-labelledby="rgT-dic" hidden>
+        <h3>Dictée</h3>
+        <button type="button" class="rg-l rg-lien" id="dicoOuvrir"><span class="rg-tx"><span class="rg-nom">Mon dictionnaire</span><span class="rg-aide" id="dicoResume"></span></span><span class="rg-act">Ouvrir <span class="rg-chev" aria-hidden="true">›</span></span></button>
+        <button type="button" class="rg-l rg-lien" id="calOuvrir"><span class="rg-tx"><span class="rg-nom">Mes commandes vocales</span><span class="rg-aide" id="calResume"></span></span><span class="rg-act">Calibrer <span class="rg-chev" aria-hidden="true">›</span></span></button>
+        <button type="button" class="rg-l rg-lien" id="ficheOuvrir"><span class="rg-tx"><span class="rg-nom">Mots à apprendre</span><span class="rg-aide">Les mots que vous avez corrigés à la main</span></span><span class="rg-act">Ouvrir <span class="rg-chev" aria-hidden="true">›</span></span></button>
+        <div class="rg-l"><div class="rg-tx"><span class="rg-nom">Ordre des blocs</span><span class="rg-aide">« Mon ordre » : glissez un bloc à sa place dans la liste (au clavier : <kbd>Alt</kbd> + flèches).</span></div>
+          <fieldset class="rg-seg" id="blocTri"><legend class="lecteur">Ordre des blocs</legend>
+            <label><input type="radio" name="blocTri" value="perso" checked><span>Mon ordre</span></label>
+            <label><input type="radio" name="blocTri" value="alpha"><span>Alphabétique</span></label>
+          </fieldset></div>
+      </section>
+      <section id="rg-mic" role="tabpanel" aria-labelledby="rgT-mic" hidden>
+        <h3>Micro SpeechMike</h3>
+        <div class="rg-l"><div class="rg-tx"><span class="rg-nom">État</span><span class="rg-aide">Le bouton « SpeechMike » de la barre donne le micro à cette page ; cliquez à nouveau pour le rendre au logiciel de l'hôpital.</span></div><span class="rg-etat" id="smEtat"></span></div>
+        <p class="rg-note">Appuyez sur un bouton du micro pendant que cette fenêtre est ouverte : sa ligne s'allume (rien d'autre ne se passe).</p>
+        <table class="sm-table"><tbody id="smListe"></tbody></table>
+        <details class="rg-plie" id="smAutresPli"><summary><span id="smAutresTx">Autres boutons</span></summary><table class="sm-table"><tbody id="smAutres"></tbody></table></details>
+        <div class="rg-pied-volet"><button type="button" class="lien" id="smDefaut">Revenir aux réglages de départ</button><span id="smMsg" class="rg-note"></span></div>
+      </section>
+      <section id="rg-cpt" role="tabpanel" aria-labelledby="rgT-cpt" hidden>
+        <h3>Compte</h3>
+        <details class="rg-plie">
+          <summary>Changer ma phrase secrète</summary>
+          <form id="changeForm">
+            <div><label for="p1">Nouvelle phrase (au moins 20 caractères)</label><input type="password" id="p1" minlength="20" required autocomplete="new-password"></div>
+            <div><label for="p2">Répéter la nouvelle phrase</label><input type="password" id="p2" minlength="20" required autocomplete="new-password"></div>
+            <div class="ligne"><button type="submit" class="bouton petit">Enregistrer</button><span id="changeMsg" class="rg-note"></span></div>
+          </form>
+        </details>
+        <div class="rg-l"><div class="rg-tx"><span class="rg-nom">Session</span><span class="rg-aide">Fermée à la fermeture du navigateur, ou après 60 minutes sans activité.</span></div>
+          <form method="post" id="sortie"><input type="hidden" name="action" value="logout"><input type="hidden" name="raison" id="sortieRaison" value=""><input type="hidden" name="csrf" value="<?= h($s['csrf']) ?>"><button type="submit" class="bouton leger petit">Se déconnecter</button></form></div>
+        <p class="rg-note">Vos blocs et réglages sont chiffrés avant d'être enregistrés : le serveur ne peut pas les lire. Ils sont effacés automatiquement 12 mois après votre dernière utilisation.</p>
+        <p class="rg-note" id="tech"></p>
+        <div class="rg-danger">
+          <div class="rg-tx"><span class="rg-nom">Supprimer mes blocs et réglages</span><span class="rg-aide" id="effacerMsg">Sur tous vos postes. Une confirmation est demandée.</span></div>
+          <div class="rg-danger-bt"><button type="button" class="bouton leger petit danger" id="effacerDonnees">Supprimer…</button><button type="button" class="bouton petit danger plein cache" id="effacerConfirmer">Confirmer : tout supprimer</button></div>
+        </div>
+      </section>
+    </div>
   </div>
+  <div class="rg-pied"><span class="rg-note">Les changements sont enregistrés automatiquement.</span><button type="button" class="bouton leger petit" data-fermer>Fermer</button></div>
 </dialog>
 
 <dialog id="reseauFen" class="large">
@@ -544,7 +604,7 @@ td.n{text-align:right;white-space:nowrap}
     <ul id="rempListe" class="fiche dico-liste"></ul>
     <p id="rempVide" class="note">Aucune correction pour l'instant. Acceptez la proposition qui apparaît quand vous corrigez un mot dans la feuille, ou ajoutez-en ci-dessus.</p>
     <hr class="sep">
-    <h3>Calibrer mes commandes</h3>
+    <h3 id="calTitre">Calibrer mes commandes</h3>
     <p>Dites chaque commande trois fois, à votre rythme. Si la dictée l'entend autrement (« deux poings » au lieu de « deux points »), la variante est ajoutée au dictionnaire : la commande sera reconnue ensuite. Aucun son n'est conservé.</p>
     <p id="calMsg" class="note"></p>
     <table class="cal-table"><tbody id="calListe"></tbody></table>
