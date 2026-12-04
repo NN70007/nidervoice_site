@@ -142,6 +142,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 #fantome .reel{color:var(--encre-feuille,var(--encre))}
 #fantome .provisoire{color:var(--lien);opacity:.85}
 .provisoire-actif #text{color:transparent;caret-color:transparent}
+.provisoire-actif #text::placeholder{color:transparent}
 .provisoire-actif #calque{visibility:hidden}
 #fantome .provisoire i{display:inline-block;width:1px;height:1.05em;margin-left:1px;vertical-align:-.15em;background:var(--lien);animation:nv-cligne 1s steps(1) infinite}
 @keyframes nv-cligne{50%{opacity:0}}
