@@ -1,32 +1,51 @@
 <!doctype html>
-<html lang="fr" data-titre="Page introuvable — {nom}">
+<html lang="en" data-langs="en fr es de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Page not found — NiderVoice</title>
 <meta name="robots" content="noindex">
-<title>Page introuvable</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="/styles.css?v=20261104a">
+<meta name="theme-color" content="#0A0E15">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/nv.css?v=20261126a">
 </head>
 <body>
-<header class="entete">
-  <div class="conteneur">
-    <a class="marque" href="/"><span class="monogramme" data-site="initiale" aria-hidden="true">·</span><span data-site="nom">Accueil</span></a>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <div class="w bar">
+    <a class="logo" href="/" aria-label="NiderVoice"><img src="/assets/nidervoice-logo-sombre.svg?v=20261116" width="146" height="28" alt="NiderVoice"></a>
+    <nav class="main-nav" aria-label="Navigation"><a href="/securite/"><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></a><a href="/deploiement/"><span data-fr>Déploiement</span><span data-en>Deployment</span><span data-es>Despliegue</span><span data-de>Bereitstellung</span></a><a href="/secteurs/"><span data-fr>Secteurs</span><span data-en>Industries</span><span data-es>Sectores</span><span data-de>Branchen</span></a><a href="/modeles/"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a></nav>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="de" aria-pressed="false">DE</button></div>
+      <a class="pill light" href="/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    </div>
   </div>
 </header>
 <main>
-  <div class="conteneur">
-    <section class="chantier erreur" aria-labelledby="titre">
-      <span class="code">ERREUR 404</span>
-      <h1 id="titre">Page introuvable.</h1>
-      <p class="chapeau">L'adresse demandée n'existe pas ou a été déplacée.</p>
-      <a class="bouton" href="/">← Retour à l'accueil</a>
-    </section>
-  </div>
+<div class="w page-head">
+  <div class="crumbs"><a href="/">NiderVoice</a> / 404</div>
+  <h1 class="serif"><span data-fr>Page introuvable</span><span data-en>Page not found</span><span data-es>Página no encontrada</span><span data-de>Seite nicht gefunden</span></h1>
+  <p class="lead"><span data-fr>L'adresse demandée n'existe pas ou a été déplacée.</span><span data-en>The requested address does not exist or has been moved.</span><span data-es>La dirección solicitada no existe o ha sido trasladada.</span><span data-de>Die angeforderte Adresse existiert nicht oder wurde verschoben.</span></p>
+  <p style="margin-top:28px"><a class="pill light" href="/"><span data-fr>Retour à l'accueil</span><span data-en>Back to home</span><span data-es>Volver al inicio</span><span data-de>Zurück zur Startseite</span></a></p>
+</div>
 </main>
-<footer class="pied">
-  <div class="conteneur"><span>© <span data-annee></span> <span data-site="nom"></span></span></div>
+<footer class="pc">
+  <div class="w">
+    <div class="pc-haut">
+      <div class="pc-marque"><a href="/"><img src="/assets/nidervoice-logo-sombre.svg?v=20261116" width="136" height="26" alt="NiderVoice"></a><p><span data-fr>L'IA vocale, sous votre contrôle</span><span data-en>Voice AI, under your control</span><span data-es>La IA de voz, bajo su control</span><span data-de>Sprach-KI unter Ihrer Kontrolle</span><br><span data-fr>Conçu par NiderLabs, distribué par GOKYO&nbsp;S.à&nbsp;r.l.‑S, Luxembourg</span><span data-en>Designed by NiderLabs, distributed by GOKYO&nbsp;S.à&nbsp;r.l.‑S, Luxembourg</span><span data-es>Diseñado por NiderLabs, distribuido por GOKYO&nbsp;S.à&nbsp;r.l.‑S, Luxemburgo</span><span data-de>Entwickelt von NiderLabs, vertrieben von GOKYO&nbsp;S.à&nbsp;r.l.‑S, Luxemburg</span></p></div>
+      <nav class="pc-col"><h4><span data-fr>Produit</span><span data-en>Product</span><span data-es>Producto</span><span data-de>Produkt</span></h4><a href="/#comment"><span data-fr>Comment ça marche</span><span data-en>How it works</span><span data-es>Cómo funciona</span><span data-de>So funktioniert es</span></a><a href="/deploiement/"><span data-fr>Déploiement</span><span data-en>Deployment</span><span data-es>Despliegue</span><span data-de>Bereitstellung</span></a><a href="/modeles/"><span data-fr>Modèles</span><span data-en>Models</span><span data-es>Modelos</span><span data-de>Modelle</span></a><a href="/secteurs/"><span data-fr>Secteurs</span><span data-en>Sectors</span><span data-es>Sectores</span><span data-de>Branchen</span></a><a href="/questions/"><span data-fr>Questions</span><span data-en>Questions</span><span data-es>Preguntas</span><span data-de>Fragen</span></a></nav>
+      <nav class="pc-col"><h4><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></h4><a href="/securite/"><span data-fr>Sécurité</span><span data-en>Security</span><span data-es>Seguridad</span><span data-de>Sicherheit</span></a><a href="/securite/dpo/"><span data-fr>Kit DPO</span><span data-en>DPO kit</span><span data-es>Kit DPO</span><span data-de>DPO-Kit</span></a><a href="/securite/informatique/"><span data-fr>Kit informatique</span><span data-en>IT kit</span><span data-es>Kit de informática</span><span data-de>IT-Kit</span></a><a href="/securite/rssi/"><span data-fr>Kit RSSI</span><span data-en>CISO kit</span><span data-es>Kit CISO</span><span data-de>CISO-Kit</span></a><a href="/.well-known/security.txt">security.txt</a></nav>
+      <nav class="pc-col"><h4><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></h4><a href="/contact/"><span data-fr>Contact</span><span data-en>Contact</span><span data-es>Contacto</span><span data-de>Kontakt</span></a><a href="/entreprise/"><span data-fr>Entreprise</span><span data-en>Company</span><span data-es>Empresa</span><span data-de>Unternehmen</span></a><a href="/mentions-legales/"><span data-fr>Distribution : GOKYO</span><span data-en>Distribution: GOKYO</span><span data-es>Distribución: GOKYO</span><span data-de>Vertrieb: GOKYO</span></a></nav>
+    </div>
+    <div class="pc-bas">
+      <p><b><span data-fr>Outil de saisie de texte par la voix</span><span data-en>Voice text-entry tool</span><span data-es>Herramienta de introducción de texto por voz</span><span data-de>Werkzeug zur Texteingabe per Sprache</span></b> · <span data-fr>Aucune information à visée diagnostique ou thérapeutique</span><span data-en>No diagnostic or therapeutic information</span><span data-es>Ninguna información con fines diagnósticos o terapéuticos</span><span data-de>Keine diagnostischen oder therapeutischen Informationen</span> · <span data-fr>Aucun cookie, aucun traceur</span><span data-en>No cookies, no trackers</span><span data-es>Sin cookies ni rastreadores</span><span data-de>Keine Cookies, keine Tracker</span></p>
+      <p class="pc-legal"><a href="/mentions-legales/"><span data-fr>Mentions légales</span><span data-en>Legal notice</span><span data-es>Aviso legal</span><span data-de>Impressum</span></a> · <a href="/confidentialite/"><span data-fr>Confidentialité</span><span data-en>Privacy</span><span data-es>Privacidad</span><span data-de>Datenschutz</span></a> · © 2026 NiderLabs</p>
+    </div>
+  </div>
 </footer>
-<script src="/site.js?v=20261104a"></script>
+<script src="/assets/nv.js?v=20261125e"></script>
 </body>
 </html>
