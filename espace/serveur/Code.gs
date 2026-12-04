@@ -42,6 +42,9 @@ var CONFIG = {
   IMAGE_MAX_OCTETS: 6 * 1024 * 1024,
   // Formulaire de contact public
   CONTACT_DEST: 'contact@nidervoice.com',
+  // Demandes commerciales (licences, commandes, revendeurs) : distributeur exclusif
+  CONTACT_DEST_COMMERCIAL: 'contact@gokyo.lu',
+  CONTACT_NOM_COMMERCIAL: 'GOKYO S.à r.l.-S',
   CONTACT_PAR_HEURE: 20,
   CONTACT_CHAMPS: { Organisation: 'organisation', Fonction: 'fonction', Objet: 'objet' }
 };
@@ -115,10 +118,13 @@ function contact_(req) {
     if (!ss.getSheetByName('Messages')) ss.insertSheet('Messages').getRange(1, 1, 1, ONGLETS.Messages.length).setValues([ONGLETS.Messages]);
     ajouter_('Messages', ligne);
   });
+  // Seules deux destinations possibles, fixées ici : le client indique seulement s'il s'agit d'une demande commerciale.
+  var commercial = req.canal === 'commercial';
   try {
-    MailApp.sendEmail({ to: CONFIG.CONTACT_DEST, replyTo: email, name: nomSite_(),
-      subject: nomSite_() + ' – ' + (ligne.Objet || 'message du site') + ' – ' + nom,
-      body: ['Nom : ' + nom, 'E-mail : ' + email].concat(details).join('\n') + '\n\n' + message + '\n\n(page ' + ligne.Page + ', langue ' + ligne.Langue + ')' });
+    MailApp.sendEmail({ to: commercial ? CONFIG.CONTACT_DEST_COMMERCIAL : CONFIG.CONTACT_DEST, replyTo: email, name: nomSite_(),
+      subject: (commercial ? CONFIG.CONTACT_NOM_COMMERCIAL + ' – ' : '') + nomSite_() + ' – ' + (ligne.Objet || 'message du site') + ' – ' + nom,
+      body: (commercial ? 'Demande commerciale reçue par le formulaire de ' + nomSite_() + ', transmise au distributeur exclusif.\n\n' : '') +
+        ['Nom : ' + nom, 'E-mail : ' + email].concat(details).join('\n') + '\n\n' + message + '\n\n(page ' + ligne.Page + ', langue ' + ligne.Langue + ')' });
   } catch (e) { console.error(e && e.stack || e); }
   return { ok: true };
 }

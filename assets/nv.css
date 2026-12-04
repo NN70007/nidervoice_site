@@ -238,6 +238,8 @@ footer.big .legal{display:flex;justify-content:space-between;gap:20px;flex-wrap:
 .cf button[type="button"]{background:transparent;color:var(--cf-tx);border-color:var(--cf-bd)}
 .cf button:focus-visible{outline:2px solid var(--cf-focus);outline-offset:2px}
 .cf-note{font-size:13px;line-height:1.5;color:var(--cf-note);margin:0}
+.cf-canal{font-size:13px;line-height:1.5;color:var(--cf-tx);margin:8px 0 0;padding:8px 12px;border-left:2px solid var(--cf-focus)}
+.cf-canal[hidden]{display:none}
 .cf-status{font-size:14px;line-height:1.5;min-height:1.5em;margin:0;color:var(--cf-tx)}
 .cf-status.cf-erreur{color:var(--cf-err)}
 .cf-piege{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
