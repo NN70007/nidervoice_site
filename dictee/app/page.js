@@ -1,13 +1,14 @@
 // Interface de la page de dictée : déverrouillage, barre de dictée, insertion du texte au curseur,
 // copier / effacer (avec annulation), blocs de texte préparés, fenêtres « commandes » et « réglages », mode nuit,
 // moniteur réseau.
-// Ne fait PAS : aucun accès réseau ici (modèle : moteur.js ; blocs chiffrés : blocs.js) ; le texte dicté n'est
-// enregistré nulle part.
+// Ne fait PAS : aucun accès réseau ici (modèle : moteur.js ; blocs chiffrés : blocs.js ; lecture d'image : ocr.js) ;
+// le texte dicté n'est enregistré nulle part.
 // Données : le texte de la feuille (dans la page seulement) ; préférences d'affichage (thème, taille) dans ce navigateur.
 import * as moteur from "./moteur.js?v=2"; // ?v= : seulement pour sortir des anciens caches (fichiers revérifiés depuis le 30/11)
 import { reseau } from "./reseau.js?v=2";
 import * as retours from "./retours.js?v=2";
 import * as blocs from "./blocs.js?v=1";
+import * as ocr from "./ocr.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const feuille = $("text");
@@ -39,8 +40,39 @@ $("theme").addEventListener("click", () => {
   const choix = nuit ? "light" : "dark";
   ecrire("nv-theme", choix);
   appliquerTheme(choix);
+  appliquerLum(lum);
 });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => appliquerTheme(lire("nv-theme")));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { appliquerTheme(lire("nv-theme")); appliquerLum(lum); });
+
+/* Luminosité : tout s'assombrit, mais pas au même rythme. Le texte de la feuille ne perd que 8 % au plus. */
+const GROUPES = [
+  [0.8, ["--fond", "--feuille", "--barre", "--accent", "--toast", "--rec"]],
+  [0.55, ["--lien", "--ok", "--alerte", "--vu-v", "--vu-j", "--vu-r", "--accent-tx", "--rec-tx"]],
+  [0.3, ["--encre", "--toast-tx"]],
+  [0.18, ["--doux", "--pale"]],
+];
+const TRAITS = ["--trait", "--accent-bord"];
+let lum = Math.min(100, Math.max(0, Number(lire("nv-lum") ?? 100)));
+function appliquerLum(valeur) {
+  lum = valeur;
+  const racine = document.documentElement.style;
+  for (const [, noms] of GROUPES) for (const n of noms) racine.removeProperty(n);
+  for (const n of [...TRAITS, "--encre-feuille", "--lum-logo"]) racine.removeProperty(n);
+  const s = (100 - lum) / 100;
+  if (s > 0) {
+    const base = getComputedStyle(document.documentElement);
+    const assombrir = (n, k) => racine.setProperty(n, "color-mix(in srgb, " + base.getPropertyValue(n).trim() + ", #000 " + Math.round(k * 100) + "%)");
+    const encre = base.getPropertyValue("--encre").trim();
+    for (const [f, noms] of GROUPES) for (const n of noms) assombrir(n, s * f);
+    for (const n of TRAITS) racine.setProperty(n, "color-mix(in srgb, " + base.getPropertyValue(n).trim() + ", transparent " + Math.round(s * 80) + "%)");
+    racine.setProperty("--encre-feuille", "color-mix(in srgb, " + encre + ", #000 " + Math.round(s * 8) + "%)");
+    racine.setProperty("--lum-logo", String((1 - s * 0.6).toFixed(2)));
+  }
+  $("lum").value = String(lum);
+  $("lumTx").textContent = lum + " %";
+}
+appliquerLum(lum);
+$("lum").addEventListener("input", () => { appliquerLum(Number($("lum").value)); ecrire("nv-lum", String(lum)); });
 
 let taille = Number(lire("nv-taille")) || 18;
 function appliquerTaille(t) {
@@ -438,17 +470,22 @@ async function ouvrirBlocs() {
 
 /** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel. */
 function insererBloc(b) {
+  insererLignes(b.texte, "Bloc « " + b.titre + " » inséré.");
+}
+
+/** Insère un texte tel quel au curseur, sur ses propres lignes, avec un message « Annuler ». */
+function insererLignes(texteInsere, annonce) {
   feuille.focus();
   const valeur = feuille.value;
   const debut = feuille.selectionStart, fin = feuille.selectionEnd;
   const avant = valeur.slice(0, debut), apres = valeur.slice(fin);
-  const ajout = (avant && !avant.endsWith("\n") ? "\n" : "") + b.texte + (apres.startsWith("\n") ? "" : "\n");
+  const ajout = (avant && !avant.endsWith("\n") ? "\n" : "") + texteInsere + (apres.startsWith("\n") ? "" : "\n");
   interne = true;
   try { remplacer(debut, fin, ajout); } finally { interne = false; }
   retours.modifie(feuille.value);
   moteur.reinitialiser(feuille.value.slice(0, feuille.selectionStart));
   derniere = { valeur: feuille.value, pos: feuille.selectionEnd };
-  message("Bloc « " + b.titre + " » inséré.", () => {
+  message(annonce, () => {
     feuille.value = valeur;
     retours.modifie(feuille.value);
     feuille.focus();
@@ -544,3 +581,123 @@ $("blocSupprimer").addEventListener("click", () => {
   message("Bloc « " + b.titre + " » supprimé.", () => { mesBlocs.ajouter(b); afficherBlocs(); });
 });
 afficherBlocs();
+
+/* ---------- Indication en image (lecture locale) ---------- */
+
+if (moteur.intranet) document.querySelector(".ocr").classList.add("cache"); // version intranet : pas encore de moteurs de lecture d'image sur le serveur
+const choixOcr = new Set((lire("nv-ocr-moteurs") || "tesseract").split(",").filter((m) => ocr.MOTEURS[m]));
+let imageOcr = null; // { fichier, url } de l'image en cours
+let lectureOcr = 0; // numéro de la lecture en cours (une nouvelle image annule l'affichage des anciennes)
+
+function resumeMoteurs() {
+  $("ocrMoteursTx").textContent = [...choixOcr].map((m) => ocr.MOTEURS[m].nom).join(", ") || "aucun";
+}
+$("ocrChanger").addEventListener("click", () => {
+  const ouvert = $("ocrChoix").classList.toggle("cache") === false;
+  $("ocrChanger").setAttribute("aria-expanded", String(ouvert));
+  $("ocrChanger").textContent = ouvert ? "fermer" : "changer";
+});
+$("ocrChoix").replaceChildren(...Object.entries(ocr.MOTEURS).map(([id, m]) => {
+  const l = document.createElement("label");
+  const c = document.createElement("input");
+  c.type = "checkbox";
+  c.checked = choixOcr.has(id);
+  c.addEventListener("change", () => {
+    if (c.checked) choixOcr.add(id); else choixOcr.delete(id);
+    ecrire("nv-ocr-moteurs", [...choixOcr].join(","));
+    resumeMoteurs();
+  });
+  const nom = document.createElement("b");
+  nom.textContent = m.nom;
+  l.append(c, nom, " " + m.detail + " · " + m.taille);
+  return l;
+}));
+resumeMoteurs();
+
+function oublierImage() {
+  lectureOcr++;
+  if (imageOcr) URL.revokeObjectURL(imageOcr.url);
+  imageOcr = null;
+  $("ocrImg").removeAttribute("src");
+  $("ocrApercu").classList.add("cache");
+  $("ocrResultats").replaceChildren();
+}
+
+function insererIndication(texte) {
+  insererLignes("Indication :\n" + texte, "Indication insérée.");
+  oublierImage();
+}
+
+async function lireImage(fichier) {
+  if (!pret) return;
+  const moteurs = [...choixOcr];
+  if (!moteurs.length) return message("Cochez au moins un moteur de lecture.");
+  oublierImage();
+  const ici = lectureOcr;
+  imageOcr = { fichier, url: URL.createObjectURL(fichier) };
+  $("ocrImg").src = imageOcr.url;
+  $("ocrApercu").classList.remove("cache");
+  const seul = moteurs.length === 1;
+  for (const m of moteurs) {
+    const li = document.createElement("li");
+    const tete = document.createElement("div");
+    tete.className = "tete";
+    const nom = document.createElement("b");
+    nom.textContent = ocr.MOTEURS[m].nom;
+    const etatLi = document.createElement("span");
+    etatLi.textContent = "lecture…";
+    tete.append(nom, etatLi);
+    const pre = document.createElement("pre");
+    li.append(tete, pre);
+    $("ocrResultats").append(li);
+    const t0 = performance.now();
+    const suivi = (_, part, recu, total) => {
+      if (lectureOcr !== ici) return;
+      etatLi.textContent = total ? "premier chargement " + Math.round(100 * (part || 0)) + " % (" + reseau.octets(total) + ", une seule fois)"
+        : "préparation…";
+    };
+    try {
+      const texte = await ocr.lire(m, fichier, suivi);
+      if (lectureOcr !== ici) return;
+      etatLi.textContent = (((performance.now() - t0) / 1000).toFixed(1)).replace(".", ",") + " s";
+      pre.textContent = texte || "(rien lu)";
+      if (!texte) continue;
+      if (seul) { insererIndication(texte); return; }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton leger petit";
+      b.textContent = "Insérer ce texte";
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+      b.addEventListener("click", () => insererIndication(texte));
+      li.append(b);
+    } catch (e) {
+      if (lectureOcr !== ici) return;
+      etatLi.textContent = "échec";
+      pre.textContent = e?.message || String(e);
+    }
+  }
+}
+
+const imageDe = (liste) => [...(liste || [])].find((f) => f.type && f.type.startsWith("image/"));
+document.addEventListener("paste", (e) => {
+  const f = imageDe(e.clipboardData?.files);
+  if (f && pret) { e.preventDefault(); lireImage(f); }
+});
+for (const cible of [$("ocrDepot"), feuille]) {
+  cible.addEventListener("dragover", (e) => { if ([...e.dataTransfer.items].some((i) => i.type.startsWith("image/"))) { e.preventDefault(); $("ocrDepot").classList.add("survol"); } });
+  cible.addEventListener("dragleave", () => $("ocrDepot").classList.remove("survol"));
+  cible.addEventListener("drop", (e) => {
+    const f = imageDe(e.dataTransfer.files);
+    $("ocrDepot").classList.remove("survol");
+    if (f) { e.preventDefault(); lireImage(f); }
+  });
+}
+$("ocrDepot").addEventListener("click", () => {
+  const choix = document.createElement("input");
+  choix.type = "file";
+  choix.accept = "image/*";
+  choix.addEventListener("change", () => { if (choix.files[0]) lireImage(choix.files[0]); });
+  choix.click();
+});
+$("ocrDepot").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("ocrDepot").click(); } });
+$("ocrFermer").addEventListener("click", oublierImage);

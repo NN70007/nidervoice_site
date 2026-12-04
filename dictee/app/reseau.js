@@ -19,6 +19,7 @@ function nature(url, type) {
   if (url.pathname.endsWith("/cle.php")) return "Nouveau verrou (changement de phrase)";
   if (url.pathname.endsWith("/retour.php")) return "Mots corrigés (chiffrés)";
   if (url.pathname.endsWith("/blocs.php")) return "Blocs de texte (chiffrés)";
+  if (url.pathname.endsWith("/o.php")) return "Moteur de lecture d'image (OCR)";
   if (type === "navigation") return "Page";
   if (/\.woff2$/.test(url.pathname)) return "Police de caractères";
   if (/\.svg$/.test(url.pathname)) return "Logo";

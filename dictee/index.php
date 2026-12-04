@@ -27,7 +27,7 @@ try {
     $flash = 'Erreur du serveur. Réessayez dans un instant.';
 }
 
-$commun = "style-src 'nonce-$nonce'; img-src 'self' data:; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+$commun = "style-src 'nonce-$nonce'; img-src 'self' data: blob:; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 if ($s) {
     nv_headers("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; media-src 'self' blob:; $commun");
 } else {
@@ -69,7 +69,7 @@ button,input{font:inherit;color:inherit}
 :root[data-theme=dark] .logo-jour{display:none!important}:root[data-theme=dark] .logo-nuit{display:block!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-jour{display:none!important}:root:not([data-theme=light]) .logo-nuit{display:block!important}}
 .marque span{font-family:Display,Georgia,serif;font-weight:300;font-size:22px;letter-spacing:-.01em;padding-left:12px;border-left:1px solid var(--trait);line-height:1}
-.outils{margin-left:auto;display:flex;gap:4px}
+.outils{margin-left:auto;display:flex;align-items:center;gap:4px}
 .icone{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;border:0;background:transparent;color:var(--doux);cursor:pointer}
 .icone:hover{background:var(--feuille);color:var(--encre)}
 .icone[aria-pressed=true] .lune,.icone[aria-pressed=false] .soleil{display:none}
@@ -110,15 +110,20 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 
 /* Feuille */
 .zone{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-#text{display:block;flex:999 1 34rem;min-width:0;width:auto;min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
+#text{display:block;flex:999 1 34rem;min-width:0;width:auto;--encre-texte:var(--encre-feuille,var(--encre));min-height:max(20rem,calc(100vh - 17rem));padding:clamp(20px,4vw,44px) clamp(20px,5vw,56px);border:1px solid var(--trait);border-radius:14px;background:var(--feuille);color:var(--encre-texte);font:400 var(--taille,18px)/1.7 Inter,system-ui,sans-serif;resize:vertical;box-shadow:var(--ombre)}
 #text:focus{outline:none;border-color:var(--pale)}
 #text::placeholder{color:var(--pale)}
 #errBox{margin-top:12px}
 
 /* Blocs de texte */
-#blocs{flex:1 1 16rem;max-width:22rem;min-width:0;position:sticky;top:84px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;gap:10px}
+#blocs{flex:1 1 16rem;max-width:22rem;min-width:0;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:10px}
 .blocs-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.blocs-tete h2{margin:0;font-size:15px;font-weight:600}
+.blocs-tete h2,.titre-panneau h2{margin:0;font-family:Display,Georgia,serif;font-weight:300;font-size:21px;letter-spacing:-.01em}
+.titre-panneau{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.titre-panneau small{font-size:11.5px;color:var(--pale)}
+.ocr-moteur{font-size:12px;color:var(--doux)}.ocr-moteur span{color:var(--encre)}.ocr-moteur .lien{font-size:12px}
+.lum{display:flex;align-items:center;gap:8px;margin-right:8px;font-size:12.5px;color:var(--doux)}
+.lum input{width:120px;accent-color:var(--lien)}.lum output{width:3.2em;font-variant-numeric:tabular-nums}
+.marque img,.pied img{filter:brightness(var(--lum-logo,1))}
 .bouton.petit{padding:6px 12px;font-size:14px}
 .onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
 .onglets button{height:38px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer}
@@ -138,6 +143,22 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 #blocForm fieldset label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 #blocTexte{width:100%;min-height:12rem;padding:11px 13px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical}
 #blocMsg{margin:0}
+.ocr{display:flex;flex-direction:column;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--trait)}
+.depot{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px dashed var(--accent-bord);border-radius:12px;background:var(--feuille);cursor:pointer}
+.depot b{font-size:14px;font-weight:600}.depot span{font-size:12.5px;color:var(--doux)}
+.depot.survol{border-style:solid;background:var(--fond)}
+.ocr-choix{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.ocr-choix label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;color:var(--doux);cursor:pointer}
+.ocr-choix label b{font-weight:600;color:var(--encre);white-space:nowrap}
+.ocr-choix input{accent-color:var(--accent-bord)}
+.ocr-apercu{position:relative}.ocr-apercu img{display:block;max-width:100%;max-height:7rem;border-radius:8px;border:1px solid var(--trait)}
+:root[data-theme=dark] .ocr-apercu img{filter:brightness(.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ocr-apercu img{filter:brightness(.5)}}
+.ocr-apercu button{position:absolute;top:4px;right:4px;background:var(--feuille)}
+.ocr-resultats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ocr-resultats li{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;background:var(--feuille);font-size:13px}
+.ocr-resultats .tete{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--doux)}
+.ocr-resultats pre{margin:6px 0;white-space:pre-wrap;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--encre)}
 @media (max-width:900px){#blocs{max-width:none;position:static;max-height:none}}
 
 /* Fenêtres */
@@ -194,10 +215,10 @@ td.n{text-align:right;white-space:nowrap}
 #reseau:hover{border-color:var(--pale);color:var(--encre)}
 #reseau .temoin{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 #reseau.alerte .temoin{background:var(--alerte)}
-@media (max-width:640px){.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
+@media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:80px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
 </style>
 <?php if ($s): ?>
-<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') ?>"></script>
+<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -205,6 +226,7 @@ td.n{text-align:right;white-space:nowrap}
   <a class="marque" href="/" title="nidervoice.com"><img class="logo-jour" src="/assets/nidervoice-logo.svg" width="125" height="24" alt="NiderVoice"><img class="logo-nuit" src="/assets/nidervoice-logo-sombre.svg" width="125" height="24" alt="NiderVoice"><span>Dictée</span></a>
 <?php if ($s): ?>
   <div class="outils">
+    <label class="lum" title="Assombrit tout l'écran ; le texte de la feuille reste lisible"><?= $icone('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') ?><span class="lum-tx">Luminosité</span><input type="range" id="lum" min="0" max="100" step="1" value="100" aria-label="Luminosité de l'écran"><output id="lumTx">100 %</output></label>
     <button type="button" class="icone" id="aideBtn" title="Commandes vocales" aria-label="Commandes vocales"><?= $icone('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/>') ?></button>
     <button type="button" class="icone" id="theme" title="Mode nuit" aria-label="Mode nuit" aria-pressed="false"><span class="lune"><?= $icone('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>') ?></span><span class="soleil"><?= $icone('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') ?></span></button>
     <button type="button" class="icone" id="reglagesBtn" title="Réglages" aria-label="Réglages"><?= $icone('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') ?></button>
@@ -256,7 +278,18 @@ td.n{text-align:right;white-space:nowrap}
     <div class="zone">
     <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
     <aside id="blocs" aria-label="Blocs de texte">
-      <div class="blocs-tete"><h2>Mes blocs</h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
+      <section class="ocr" aria-label="Indication depuis une image">
+        <div class="titre-panneau"><h2><em>Indication</em></h2><small>lue dans ce navigateur</small></div>
+        <div id="ocrDepot" class="depot" tabindex="0" role="button" aria-describedby="ocrAide">
+          <b>Coller la capture <kbd>Ctrl+V</kbd></b>
+          <span id="ocrAide">ou la déposer ici · écrite au curseur, telle quelle</span>
+        </div>
+        <div class="ocr-moteur">Moteur : <span id="ocrMoteursTx"></span> <button type="button" class="lien" id="ocrChanger" aria-expanded="false" aria-controls="ocrChoix">changer</button></div>
+        <div id="ocrChoix" class="ocr-choix cache" role="group" aria-label="Moteurs de lecture"></div>
+        <div id="ocrApercu" class="ocr-apercu cache"><img id="ocrImg" alt="Image de l'indication"><button type="button" class="icone petit" id="ocrFermer" aria-label="Retirer l'image">×</button></div>
+        <ul id="ocrResultats" class="ocr-resultats"></ul>
+      </section>
+      <div class="blocs-tete"><h2>Mes <em>blocs</em></h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
       <div class="onglets" role="group" aria-label="Type de blocs">
         <button type="button" data-cat="tech" aria-pressed="true">Technique <span id="nbTech"></span></button>
         <button type="button" data-cat="cr" aria-pressed="false">Compte rendu <span id="nbCr"></span></button>

@@ -1,0 +1,7 @@
+Moteurs de lecture d'image (OCR) de la dictée NiderVoice — composants tiers, tous modifiables et revendables :
+- tesseract.js 7.0.0 (Apache 2.0), tesseract.js-core 6.1.2 (Apache 2.0), données « fra » 4.0.0_best_int (Apache 2.0)
+- transformers.js 4.3.2 (Apache 2.0), onnxruntime-web 1.31.0-dev (MIT)
+- TrOCR small handwritten, Microsoft, version ONNX Xenova/trocr-small-handwritten (MIT)
+- Florence-2 base ft, Microsoft, version ONNX onnx-community/Florence-2-base-ft (MIT)
+Les fichiers lourds et transformers.min.js (cœur Tesseract, données, onnxruntime .wasm, modèles) ne sont pas dans ce dépôt : ils sont servis
+par dictee/o.php depuis le dossier des données du serveur (ocr/), et copiés sur CHX dans Sauvegarde-CHX\ocr-modeles.
