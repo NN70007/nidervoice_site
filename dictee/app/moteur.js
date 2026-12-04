@@ -258,7 +258,18 @@ function commandesDuModele(t) {
 
 const SEUIL_DOUTE = 0.6; // confiance du modèle sous laquelle un mot est signalé à la relecture (réglage à affiner à l'usage)
 const PAS_DOUTEUX = new Set(["point", "points", "virgule", "ligne", "paragraphe", "deux", "nouveau", "ouvrez", "fermez",
-  "parenthese", "interrogation", "exclamation", "effacer"]);
+  "parenthese", "interrogation", "exclamation", "effacer",
+  // Petits mots courants : leur confiance baisse souvent à côté d'un mot difficile (faux signal). Liste courte et fixe,
+  // sans aucun mot médical : un terme mal reconnu en mot ordinaire (« traité » pour « Treitz ») reste signalé.
+  ..."les des une aux ces cet cette son ses sur sous dans par pour avec sans chez vers entre mais donc car ainsi aussi bien"
+    .split(" "),
+  ..."plus moins tres peu trop tout tous toute toutes autre autres meme deja encore toujours jamais rien cela ceci elle elles"
+    .split(" "),
+  ..."ils nous vous leur leurs qui que quoi dont etre est sont etait ete avoir avait ont eut faire fait font dire dit dis"
+    .split(" "),
+  ..."voir vu aller va vont peut peux pouvoir doit faut sait savoir mettre met prendre pris donner donne venir vient"
+    .split(" "),
+  ..."arrive arrives arriver pas non oui alors apres avant ici bon bonne quand comme comment sans".split(" ")]);
 
 /** Reconnaît un morceau. Renvoie { texte, douteux } : douteux = mots sur lesquels le modèle a hésité (tels qu'il les écrit). */
 async function reconnaitre(son) {
@@ -269,7 +280,7 @@ async function reconnaitre(son) {
   const douteux = (r.words || [])
     .filter((w) => typeof w.confidence === "number" && w.confidence < SEUIL_DOUTE)
     .map((w) => String(w.text || "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
-    .filter((m) => m.length > 2 && !PAS_DOUTEUX.has(simple(m)));
+    .filter((m) => m.length > 2 && !PAS_DOUTEUX.has(simple(m)) && !PAS_DOUTEUX.has(simple(m).replace(/^\p{L}'/u, ""))); // « t'arrives »
   return { texte: sansPonctuationDuModele(commandesDuModele((r.utterance_text || r.text || "").trim())), douteux };
 }
 
