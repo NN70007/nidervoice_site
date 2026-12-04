@@ -942,10 +942,32 @@ $("smDefaut").addEventListener("click", () => {
 });
 $("reglagesBtn").addEventListener("click", () => {
   smAfficher(); smRemplir(); remplirRemplacements();
+  $("effacerConfirmer").classList.add("cache"); $("effacerMsg").textContent = "";
   const tri = (mesBlocs && mesBlocs.reglage("tri")) || "perso";
   for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
   $("accordsOn").checked = accordsActifs();
 });
+/* ---------- Effacement de mes données ---------- */
+
+$("effacerDonnees").addEventListener("click", () => {
+  $("effacerConfirmer").classList.remove("cache");
+  $("effacerMsg").textContent = "Tous vos blocs et réglages seront supprimés, sur tous vos postes. Ce n'est pas réversible.";
+});
+$("effacerConfirmer").addEventListener("click", async () => {
+  $("effacerConfirmer").classList.add("cache");
+  if (!mesBlocs) { $("effacerMsg").textContent = "Blocs indisponibles."; return; }
+  $("effacerMsg").textContent = "Suppression…";
+  try {
+    await mesBlocs.effacer();
+    $("effacerMsg").textContent = "Supprimé.";
+    afficherBlocs();
+    remplirRemplacements();
+    smRemplir();
+  } catch (e) {
+    $("effacerMsg").textContent = "Échec : " + e.message;
+  }
+});
+
 /** Accords simples du pluriel : activés sauf si l'utilisateur les a coupés dans Réglages. */
 function accordsActifs() {
   return !mesBlocs || mesBlocs.reglage("accords") !== false;

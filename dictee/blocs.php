@@ -2,7 +2,8 @@
 /**
  * Blocs de texte de la dictée : garde la liste DÉJÀ CHIFFRÉE dans le navigateur (AES-GCM, clé dérivée de la clé
  * du modèle, que le serveur n'a jamais), une par adresse e-mail connectée, pour la retrouver sur chaque poste.
- * GET : renvoie la liste chiffrée (ou null). POST : la remplace (l'ancienne est gardée en .precedent).
+ * GET : renvoie la liste chiffrée (ou null) et rafraîchit sa date (effacée 12 mois après la dernière ouverture,
+ * voir nv_purger). POST : la remplace (l'ancienne est gardée en .precedent). POST ?effacer=1 : efface tout, tout de suite.
  * Ne fait PAS : le serveur ne peut pas lire les blocs ; aucun texte de compte rendu n'est reçu ici.
  * Limites : 512 Ko par liste, 300 enregistrements par jour.
  */
@@ -26,7 +27,20 @@ try {
     }
     $f = $d . '/' . hash('sha256', $s['email']) . '.json';
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        if (is_file($f)) {
+            @touch($f);
+        }
         echo '{"ok":true,"d":' . (is_file($f) ? (string) file_get_contents($f) : 'null') . '}';
+        exit;
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['effacer'] ?? '') === '1') {
+        foreach ([$f, "$f.precedent", "$f.tmp"] as $x) {
+            if (is_file($x) && !@unlink($x)) {
+                throw new RuntimeException('Effacement impossible');
+            }
+        }
+        nv_log($s['email'], 'blocs effacés');
+        echo '{"ok":true}';
         exit;
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

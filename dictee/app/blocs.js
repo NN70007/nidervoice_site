@@ -91,6 +91,7 @@ function stockage(intranet, csrf) {
     return {
       lire: async () => { try { const v = localStorage.getItem("nv-blocs"); return v ? JSON.parse(v) : null; } catch { return null; } },
       ecrire: async (p) => { localStorage.setItem("nv-blocs", JSON.stringify(p)); },
+      effacer: async () => { localStorage.removeItem("nv-blocs"); },
     };
   }
   return {
@@ -105,6 +106,10 @@ function stockage(intranet, csrf) {
         headers: { "Content-Type": "application/json", "X-CSRF": csrf }, body: JSON.stringify(p),
       });
       if (!r.ok) throw new Error("enregistrement impossible (" + r.status + ")");
+    },
+    effacer: async () => {
+      const r = await fetch("blocs.php?effacer=1", { method: "POST", credentials: "same-origin", headers: { "X-CSRF": csrf } });
+      if (!r.ok) throw new Error("effacement impossible (" + r.status + ")");
     },
   };
 }
@@ -149,6 +154,15 @@ export async function ouvrir({ cle, intranet, csrf, etat }) {
   };
   return {
     bloque: () => bloque,
+    /** Efface tout (blocs et réglages) sur le serveur ou dans ce navigateur, après les enregistrements en cours. */
+    async effacer() {
+      await file;
+      await s.effacer();
+      blocs = [];
+      reglages = {};
+      bloque = false;
+      etat("Blocs et réglages effacés.");
+    },
     /** Réglage personnel enregistré avec les blocs (copie), ou undefined. */
     reglage: (k) => (reglages[k] === undefined ? undefined : JSON.parse(JSON.stringify(reglages[k]))),
     regler(k, v) {

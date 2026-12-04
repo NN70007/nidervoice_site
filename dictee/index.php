@@ -405,6 +405,11 @@ td.n{text-align:right;white-space:nowrap}
     <hr class="sep">
     <p>Un mot mal reconnu ? Corrigez-le dans la feuille : il apparaît dans la <button type="button" class="lien" id="ficheOuvrir">fiche des mots à apprendre</button>.</p>
     <hr class="sep">
+    <h3>Mes données</h3>
+    <p class="note">Vos blocs et réglages sont chiffrés avant d'être enregistrés : le serveur ne peut pas les lire. Ils sont effacés automatiquement 12 mois après votre dernière utilisation.</p>
+    <div class="ligne"><button type="button" class="bouton leger" id="effacerDonnees">Supprimer mes blocs et réglages</button>
+    <button type="button" class="bouton leger cache" id="effacerConfirmer">Confirmer : tout supprimer</button><span id="effacerMsg" class="note"></span></div>
+    <hr class="sep">
     <p id="tech"></p>
     <form method="post"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= h($s['csrf']) ?>"><button type="submit" class="bouton leger">Se déconnecter</button></form>
   </div>

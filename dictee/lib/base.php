@@ -59,7 +59,34 @@ function nv_db(): PDO
     $db->exec('CREATE TABLE IF NOT EXISTS journal (at INTEGER NOT NULL, email TEXT NOT NULL, action TEXT NOT NULL)');
     $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute([time()]);
     $db->prepare('DELETE FROM codes WHERE expires_at < ?')->execute([time()]);
+    nv_purger($db);
     return $db;
+}
+
+/** Durée de conservation (annoncée dans la page Confidentialité) : 12 mois. */
+const NV_CONSERVATION = 365 * 86400;
+
+/**
+ * Effacement automatique, une fois par jour : journal des connexions de plus de 12 mois, blocs et réglages
+ * chiffrés non ouverts depuis 12 mois (la date du fichier est rafraîchie à chaque ouverture de la dictée).
+ */
+function nv_purger(PDO $db): void
+{
+    $jour = date('Ymd');
+    $st = $db->prepare('SELECT v FROM meta WHERE k = ?');
+    $st->execute(['purge']);
+    if ($st->fetchColumn() === $jour) {
+        return;
+    }
+    $db->prepare('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v')->execute(['purge', $jour]);
+    $limite = time() - NV_CONSERVATION;
+    $db->prepare('DELETE FROM journal WHERE at < ?')->execute([$limite]);
+    foreach (glob(nv_data_dir() . '/blocs/*.json') ?: [] as $f) {
+        if (@filemtime($f) < $limite) {
+            @unlink($f);
+            @unlink("$f.precedent");
+        }
+    }
 }
 
 function nv_log(string $email, string $action): void
