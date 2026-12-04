@@ -182,7 +182,7 @@ function nv_login_flow(): array
     if ($s && $action === 'logout' && hash_equals($s['csrf'], (string) ($_POST['csrf'] ?? ''))) {
         nv_db()->prepare('DELETE FROM sessions WHERE token_hash = ?')->execute([hash('sha256', (string) $_COOKIE[NV_COOKIE])]);
         nv_set_cookie('', time() - 3600);
-        header('Location: ./', true, 303);
+        header('Location: ./' . (($_POST['raison'] ?? '') === 'inactif' ? '?inactif=1' : ''), true, 303);
         exit;
     } elseif (!$s && $action === 'send' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
         if (in_array($email, NV_DICTEE_EMAILS, true)) {
@@ -198,7 +198,7 @@ function nv_login_flow(): array
             $exp = time() + NV_SESSION_HOURS * 3600;
             nv_db()->prepare('INSERT INTO sessions (token_hash, email, csrf, expires_at) VALUES (?, ?, ?, ?)')
                 ->execute([hash('sha256', $tok), $email, bin2hex(random_bytes(16)), $exp]);
-            nv_set_cookie($tok, $exp);
+            nv_set_cookie($tok, 0); // cookie de session : effacé à la fermeture du navigateur (postes partagés) ; 12 h au plus côté serveur
             nv_log($email, 'connexion ' . NV_APP);
             header('Location: ./', true, 303);
             exit;

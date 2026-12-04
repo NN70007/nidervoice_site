@@ -275,6 +275,31 @@ document.addEventListener("keydown", (e) => {
 });
 addEventListener("beforeunload", (e) => { if (feuille.value.trim()) e.preventDefault(); });
 
+/* ---------- Déconnexion après 60 minutes sans activité (postes partagés entre radiologues) ---------- */
+// Avertit 2 minutes avant ; à l'échéance, efface la feuille et ferme la session (la clé du modèle quitte la mémoire).
+const INACTIF_MS = 60 * 60 * 1000, PREAVIS_MS = 2 * 60 * 1000;
+let derniereActivite = Date.now();
+const activite = () => { if (!$("inactif").open) derniereActivite = Date.now(); };
+for (const ev of ["keydown", "mousedown", "mousemove", "wheel", "touchstart"]) addEventListener(ev, activite, { passive: true, capture: true });
+function sortir(raison) {
+  if (!$("sortie")) { location.reload(); return; }
+  feuille.value = "";
+  $("sortieRaison").value = raison;
+  $("sortie").submit();
+}
+setInterval(() => {
+  if (arreter) derniereActivite = Date.now(); // une dictée en cours compte comme activité
+  const reste = INACTIF_MS - (Date.now() - derniereActivite);
+  if (reste <= 0) { sortir("inactif"); return; }
+  if (reste <= PREAVIS_MS) {
+    if (!$("inactif").open) $("inactif").showModal();
+    const s = Math.ceil(reste / 1000);
+    $("inactifReste").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+}, 1000);
+$("inactifLa").addEventListener("click", () => { derniereActivite = Date.now(); $("inactif").close(); });
+$("inactifSortir").addEventListener("click", () => sortir(""));
+
 /* ---------- Déverrouillage et phrase secrète ---------- */
 
 $("unlock").addEventListener("submit", async (ev) => {

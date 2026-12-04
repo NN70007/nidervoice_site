@@ -22,6 +22,9 @@ $pending = '';
 $s = null;
 try {
     [$s, $flash, $step, $pending] = nv_login_flow();
+    if (!$s && $flash === '' && isset($_GET['inactif'])) {
+        $flash = 'Vous avez été déconnecté après 60 minutes sans activité. La feuille a été effacée.';
+    }
 } catch (Throwable $e) {
     error_log('Dictée NiderVoice : ' . $e->getMessage());
     $flash = 'Erreur du serveur. Réessayez dans un instant.';
@@ -231,6 +234,10 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 .tri{border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap}.tri label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 .mode{margin:0 0 8px;padding-left:1.3em;display:grid;gap:10px;font-size:14.5px;line-height:1.5}.mode b{font-weight:600}
 dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:var(--ombre-fen,0 20px 60px rgba(0,0,0,.25))}
+dialog.inactif{width:min(26rem,calc(100vw - 32px))}
+dialog.inactif h2{margin:0 0 8px;font-size:18px;font-weight:500}
+dialog.inactif p{color:var(--doux);margin:0 0 16px}
+#inactifReste{font-variant-numeric:tabular-nums;color:var(--encre)}
 dialog.large{width:min(46rem,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(5,8,13,.45)}
 .fen-tete{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 6px}
@@ -315,7 +322,7 @@ td.n{text-align:right;white-space:nowrap}
     <p>La reconnaissance se fait dans ce navigateur : ni le son ni le texte ne sont envoyés.</p>
     <input type="hidden" name="action" value="send">
     <label for="email">Adresse e-mail</label>
-    <input type="email" id="email" name="email" required autocomplete="email">
+    <input type="email" id="email" name="email" required autocomplete="off">
     <button type="submit" class="bouton">Recevoir un code</button>
   </form>
 <?php elseif (!$s): ?>
@@ -395,6 +402,13 @@ td.n{text-align:right;white-space:nowrap}
     </div>
   </section>
   <div id="errBox" class="flash erreur cache" role="alert"></div>
+  <dialog id="inactif" class="inactif">
+    <div class="fen-corps">
+      <h2>Toujours là ?</h2>
+      <p>Sans activité, NiderVoice se déconnecte dans <b id="inactifReste">2:00</b>. La feuille sera effacée, pour le radiologue suivant sur ce poste.</p>
+      <div class="ligne"><button type="button" class="bouton" id="inactifLa">Je suis là</button><button type="button" class="bouton leger" id="inactifSortir">Me déconnecter</button></div>
+    </div>
+  </dialog>
 </div>
 
 <dialog id="aide" class="large">
@@ -490,7 +504,7 @@ td.n{text-align:right;white-space:nowrap}
     <button type="button" class="bouton leger cache" id="effacerConfirmer">Confirmer : tout supprimer</button><span id="effacerMsg" class="note"></span></div>
     <hr class="sep">
     <p id="tech"></p>
-    <form method="post"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= h($s['csrf']) ?>"><button type="submit" class="bouton leger">Se déconnecter</button></form>
+    <form method="post" id="sortie"><input type="hidden" name="action" value="logout"><input type="hidden" name="raison" id="sortieRaison" value=""><input type="hidden" name="csrf" value="<?= h($s['csrf']) ?>"><button type="submit" class="bouton leger">Se déconnecter</button></form>
   </div>
 </dialog>
 
