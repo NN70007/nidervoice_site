@@ -543,7 +543,7 @@ td.n{text-align:right;white-space:nowrap}
       </section>
       <section id="rg-dic" role="tabpanel" aria-labelledby="rgT-dic" hidden>
         <h3>Dictée</h3>
-        <label class="rg-l"><span class="rg-tx"><span class="rg-nom">Vider la feuille après Copier</span><span class="rg-aide">Le texte est copié, puis la feuille est vidée pour le compte rendu suivant. « Annuler » le remet pendant 8 secondes.</span></span><input type="checkbox" class="rg-bascule" id="viderOn"></label>
+        <label class="rg-l"><span class="rg-tx"><span class="rg-nom">Vider la feuille après Copier</span><span class="rg-aide">Le texte est copié, puis la feuille est vidée pour le compte rendu suivant. «&nbsp;Annuler&nbsp;» le remet pendant 8&nbsp;secondes.</span></span><input type="checkbox" class="rg-bascule" id="viderOn"></label>
         <button type="button" class="rg-l rg-lien" id="dicoOuvrir"><span class="rg-tx"><span class="rg-nom">Mon dictionnaire</span><span class="rg-aide" id="dicoResume"></span></span><span class="rg-act">Ouvrir <span class="rg-chev" aria-hidden="true">›</span></span></button>
         <button type="button" class="rg-l rg-lien" id="calOuvrir"><span class="rg-tx"><span class="rg-nom">Mes commandes vocales</span><span class="rg-aide" id="calResume"></span></span><span class="rg-act">Calibrer <span class="rg-chev" aria-hidden="true">›</span></span></button>
         <button type="button" class="rg-l rg-lien" id="ficheOuvrir"><span class="rg-tx"><span class="rg-nom">Mots à apprendre</span><span class="rg-aide">Les mots que vous avez corrigés à la main</span></span><span class="rg-act">Ouvrir <span class="rg-chev" aria-hidden="true">›</span></span></button>
