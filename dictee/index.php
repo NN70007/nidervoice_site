@@ -119,36 +119,39 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 #errBox{margin-top:12px}
 
 /* Blocs de texte */
-#blocs{flex:1 1 16rem;max-width:22rem;min-width:0;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+#blocs{flex:1 1 16rem;max-width:22rem;min-width:0;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:8px}
 .blocs-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.blocs-tete h2,.titre-panneau h2{margin:0;font-family:Display,Georgia,serif;font-weight:300;font-size:21px;letter-spacing:-.01em}
+.blocs-tete h2,.titre-panneau h2{margin:0;font-family:Display,Georgia,serif;font-weight:300;font-size:19px;letter-spacing:-.01em}
+.blocs-tete{margin-top:4px}
 .titre-panneau{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.titre-panneau small{font-size:11.5px;color:var(--pale)}
-.ocr-moteur{font-size:12px;color:var(--doux)}.ocr-moteur span{color:var(--encre)}.ocr-moteur .lien{font-size:12px}
+.ocr-moteur{font-size:12px;color:var(--doux);white-space:nowrap}.ocr-moteur span{color:var(--encre)}.ocr-moteur .lien{font-size:12px}
 .lum{display:flex;align-items:center;gap:8px;margin-right:8px;font-size:12.5px;color:var(--doux)}
 .lum input{width:120px;accent-color:var(--lien)}.lum output{width:3.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .marque img,.pied img{filter:brightness(var(--lum-logo,1))}
 .bouton.petit{padding:6px 12px;font-size:14px}
 .onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
-.onglets button{height:38px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.onglets button{height:30px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .onglets button[aria-pressed=true]{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--accent-bord)}
-.onglets span{font-weight:400;opacity:.8}
-#blocCherche{width:100%;padding:9px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--feuille);font-size:14px}
-.blocliste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
-.blocliste li{display:flex;align-items:stretch;gap:4px}
-.bloc{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer}
-.bloc:hover{border-color:var(--accent-bord)}
-.bloc b{font-size:15px;font-weight:600}
-.bloc span{font-size:13px;line-height:1.4;color:var(--doux);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:pre-line}
-.bloc small{font-size:12px;color:var(--pale)}.bloc small em{font-style:normal;font-weight:600;color:var(--alerte)}
+.onglets span{font-weight:400;opacity:.8;font-size:12px}
+#blocCherche{width:100%;padding:6px 10px;border:1px solid var(--trait);border-radius:10px;background:var(--feuille);font-size:14px}
+.blocliste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;min-height:0}
+.blocliste li{position:relative;display:flex}
+.bloc{flex:1;min-width:0;height:28px;text-align:left;display:flex;align-items:baseline;gap:8px;padding:5px 30px 5px 10px;border-radius:7px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer;white-space:nowrap;overflow:hidden}
+.bloc:hover,.bloc:focus-visible{border-color:var(--accent-bord)}
+.bloc b{flex:none;max-width:72%;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:600}
+.bloc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--pale)}
+.blocliste .modif{position:absolute;right:2px;top:2px;width:24px;height:24px;opacity:0}
+.blocliste li:hover .modif,.blocliste .modif:focus-visible{opacity:1}
+
 #blocEtat{margin:0;font-size:12.5px}#blocEtat.erreur{color:var(--alerte)}
 #blocForm{display:grid;gap:12px}
 #blocForm fieldset{border:0;padding:0;margin:0;display:flex;gap:18px}
 #blocForm fieldset label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 #blocTexte{width:100%;min-height:12rem;padding:11px 13px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical}
 #blocMsg{margin:0}
-.ocr{display:flex;flex-direction:column;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--trait)}
-.depot{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px dashed var(--accent-bord);border-radius:12px;background:var(--feuille);cursor:pointer}
-.depot b{font-size:14px;font-weight:600}.depot span{font-size:12.5px;color:var(--doux)}
+.ocr{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--trait)}
+.depot{display:flex;align-items:baseline;gap:8px;padding:6px 10px;border:1px dashed var(--accent-bord);border-radius:12px;background:var(--feuille);cursor:pointer}
+.depot b{font-size:13.5px;font-weight:600;white-space:nowrap}.depot span{font-size:12px;color:var(--pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .depot.survol{border-style:solid;background:var(--fond)}
 .ocr-choix{display:flex;flex-direction:column;gap:2px;font-size:13px}
 .ocr-choix label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;color:var(--doux);cursor:pointer}
@@ -292,22 +295,21 @@ td.n{text-align:right;white-space:nowrap}
     </div>
     <aside id="blocs" aria-label="Blocs de texte">
       <section class="ocr" aria-label="Indication depuis une image">
-        <div class="titre-panneau"><h2><em>Indication</em></h2><small>lue dans ce navigateur</small></div>
+        <div class="titre-panneau"><h2><em>Indication</em></h2><div class="ocr-moteur"><span id="ocrMoteursTx"></span> · <button type="button" class="lien" id="ocrChanger" aria-expanded="false" aria-controls="ocrChoix">changer</button></div></div>
         <div id="ocrDepot" class="depot" tabindex="0" role="button" aria-describedby="ocrAide">
           <b>Coller la capture <kbd>Ctrl+V</kbd></b>
-          <span id="ocrAide">ou la déposer ici · écrite au curseur, telle quelle</span>
+          <span id="ocrAide">ou la déposer · lue sur ce poste</span>
         </div>
-        <div class="ocr-moteur">Moteur : <span id="ocrMoteursTx"></span> <button type="button" class="lien" id="ocrChanger" aria-expanded="false" aria-controls="ocrChoix">changer</button></div>
         <div id="ocrChoix" class="ocr-choix cache" role="group" aria-label="Moteurs de lecture"></div>
         <div id="ocrApercu" class="ocr-apercu cache"><img id="ocrImg" alt="Image de l'indication"><button type="button" class="icone petit" id="ocrFermer" aria-label="Retirer l'image">×</button></div>
         <ul id="ocrResultats" class="ocr-resultats"></ul>
       </section>
-      <div class="blocs-tete"><h2>Mes <em>blocs</em></h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
+      <div class="blocs-tete"><h2 title="Clic pour insérer au curseur, ou dire « ajouter » + nom du bloc">Mes <em>blocs</em></h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
       <div class="onglets" role="group" aria-label="Type de blocs">
         <button type="button" data-cat="tech" aria-pressed="true">Technique <span id="nbTech"></span></button>
         <button type="button" data-cat="cr" aria-pressed="false">Compte rendu <span id="nbCr"></span></button>
       </div>
-      <input type="search" id="blocCherche" placeholder="Chercher…" aria-label="Chercher un bloc" autocomplete="off">
+      <input type="search" id="blocCherche" class="cache" placeholder="Chercher…" aria-label="Chercher un bloc" autocomplete="off">
       <ul id="blocListe" class="blocliste"></ul>
       <p id="blocVide" class="note cache"></p>
       <p id="blocEtat" class="note" role="status"></p>

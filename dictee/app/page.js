@@ -548,6 +548,8 @@ function afficherBlocs() {
   $("nbTech").textContent = "(" + nb("tech") + ")";
   $("nbCr").textContent = "(" + nb("cr") + ")";
   for (const b of document.querySelectorAll(".onglets button")) b.setAttribute("aria-pressed", String(b.dataset.cat === onglet));
+  const parOnglet = liste.filter((b) => b.cat === onglet).length;
+  $("blocCherche").classList.toggle("cache", parOnglet <= 15 && !$("blocCherche").value); // la recherche n'apparaît qu'avec beaucoup de blocs
   const q = blocs.simple($("blocCherche").value);
   const vus = liste.filter((b) => b.cat === onglet && (!q || blocs.simple(b.titre + " " + b.texte).includes(q)))
     .sort((x, y) => x.titre.localeCompare(y.titre, "fr"));
@@ -556,21 +558,17 @@ function afficherBlocs() {
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "bloc";
-    bouton.title = "Insérer au curseur";
+    bouton.title = b.texte + "\n\nClic : insérer au curseur · dire « ajouter " + b.titre.toLowerCase() + " »";
     const titre = document.createElement("b");
     titre.textContent = b.titre;
     const apercu = document.createElement("span");
-    apercu.textContent = b.texte;
-    const voix = document.createElement("small");
-    const em = document.createElement("em");
-    em.textContent = "ajouter " + b.titre.toLowerCase();
-    voix.append("Dire ", em);
-    bouton.append(titre, apercu, voix);
+    apercu.textContent = b.texte.replace(/\s+/g, " ");
+    bouton.append(titre, apercu);
     bouton.addEventListener("mousedown", (e) => e.preventDefault()); // garde le curseur dans la feuille
     bouton.addEventListener("click", () => insererBloc(b));
     const modifier = document.createElement("button");
     modifier.type = "button";
-    modifier.className = "icone petit";
+    modifier.className = "icone petit modif";
     modifier.title = "Modifier « " + b.titre + " »";
     modifier.setAttribute("aria-label", modifier.title);
     modifier.textContent = "✎";
