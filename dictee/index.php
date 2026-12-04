@@ -141,11 +141,19 @@ input:focus{border-color:var(--lien);outline:none}
 #rec.on{background:var(--rec);border-color:var(--rec);color:var(--rec-tx)}
 #rec.on .point{border-radius:2px}
 .etat{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-#state{font-size:14.5px;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#state{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;padding:4px 12px;border-radius:999px;background:var(--fond);font-size:var(--t-texte);color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#state::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pale)}
+#rec.on+.etat #state{color:var(--encre);background:color-mix(in srgb,var(--vu-r) 14%,transparent)}#rec.on+.etat #state::before{background:var(--vu-r)}
 .niveau{display:flex;align-items:center;gap:3px;height:20px;flex:none}
 .niveau i{display:block;width:7px;height:14px;border-radius:2px;background:var(--trait)}
 .niveau i.allume.v{background:var(--vu-v)}.niveau i.allume.j{background:var(--vu-j)}.niveau i.allume.r{background:var(--vu-r)}
-.actions{display:flex;gap:8px}
+.actions{display:flex;align-items:center;gap:8px}
+.actions-sep{width:1px;height:24px;background:var(--trait);margin:0 4px}
+.bouton.clair{background:color-mix(in srgb,var(--lien) 13%,transparent);border-color:transparent;color:var(--lien)}
+.bouton.clair:hover{background:color-mix(in srgb,var(--lien) 20%,transparent)}
+.bouton.discret{background:transparent;border-color:transparent;color:var(--doux);font-weight:400}
+.bouton.discret:hover{color:var(--encre);border-color:var(--trait)}
+#aideBtn svg,#reglagesBtn svg{width:16px;height:16px}
 kbd{font:500 var(--t-aide) Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1px solid var(--trait);color:var(--pale)}
 .bouton kbd{border-color:currentColor;color:inherit;opacity:.65}
 
@@ -171,7 +179,7 @@ kbd{font:500 var(--t-aide) Inter,sans-serif;padding:1px 5px;border-radius:5px;bo
 .prop-corr .bouton.leger{color:var(--toast-tx);border-color:transparent}
 .prop-corr.dessous{transform:translate(-50%,0)}
 .prop-corr.dessous::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--toast)}
-.bulle-doute{position:absolute;z-index:6;width:250px;padding:9px 12px;border-radius:10px;background:var(--toast);color:var(--toast-tx);border:1px solid var(--trait);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12.5px;line-height:1.5;pointer-events:none;transform:translate(-50%,-100%)}
+.bulle-doute{position:absolute;z-index:6;width:250px;padding:9px 12px;border-radius:10px;background:var(--toast);color:var(--toast-tx);border:1px solid var(--trait);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:var(--t-aide);line-height:1.5;pointer-events:none;transform:translate(-50%,-100%)}
 .bulle-doute b{display:block;font-weight:500;color:var(--alerte);margin-bottom:2px}
 .bulle-doute::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--toast)}
 #calque mark{background:none;color:transparent;text-decoration:underline wavy var(--alerte);text-decoration-thickness:1.5px;text-underline-offset:5px}
@@ -183,37 +191,37 @@ kbd{font:500 var(--t-aide) Inter,sans-serif;padding:1px 5px;border-radius:5px;bo
 /* Blocs de texte */
 #blocs{flex:1 1 16rem;max-width:22rem;min-width:0;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:8px}
 .blocs-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.blocs-tete h2,.titre-panneau h2{margin:0;font-family:Display,Georgia,serif;font-weight:300;font-size:19px;letter-spacing:-.01em}
+.blocs-tete h2,.titre-panneau h2{margin:0;font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:var(--t-section)}
 .blocs-tete{margin-top:4px}
-.titre-panneau{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.titre-panneau small{font-size:11.5px;color:var(--pale)}
-.ocr-moteur{font-size:12px;color:var(--doux);white-space:nowrap}.ocr-moteur span{color:var(--encre)}.ocr-moteur .lien{font-size:12px}
-.lum{display:flex;align-items:center;gap:8px;margin-right:8px;font-size:12.5px;color:var(--doux)}
-.lum input{width:120px;accent-color:var(--lien)}.lum output{width:3.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.titre-panneau{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.titre-panneau small{font-size:var(--t-aide);color:var(--pale)}
+.ocr-moteur{font-size:var(--t-aide);color:var(--doux);white-space:nowrap}.ocr-moteur span{color:var(--encre)}.ocr-moteur .lien{font-size:var(--t-aide)}
+.lum{display:flex;align-items:center;gap:6px;margin-right:8px;font-size:var(--t-aide);color:var(--doux)}.lum svg{width:16px;height:16px}.lum-tx{display:none}
+.lum input{width:84px;accent-color:var(--lien)}.lum output{width:3.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .marque img,.pied img{filter:brightness(var(--lum-logo,1))}
 .bouton.petit{padding:6px 12px;font-size:14px}
 .onglets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
-.onglets button{height:30px;padding:0 4px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.onglets button{height:30px;padding:0 4px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:500;font-size:var(--t-aide);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .onglets button[aria-pressed=true]{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--accent-bord)}
-.onglets span{font-weight:400;opacity:.8;font-size:12px}
+.onglets span{font-weight:400;opacity:.8;font-size:var(--t-aide)}
 #blocCherche{width:100%;padding:6px 10px;border:1px solid var(--trait);border-radius:10px;background:var(--feuille);font-size:14px}
 .blocliste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;min-height:0}
 .blocliste li{position:relative;display:flex}
-.bloc{flex:1;min-width:0;height:30px;text-align:left;display:flex;align-items:center;padding:5px 8px;border-radius:7px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer;white-space:nowrap;overflow:hidden}
+.bloc{flex:1;min-width:0;height:32px;text-align:left;display:flex;align-items:center;padding:5px 8px;border-radius:7px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer;white-space:nowrap;overflow:hidden}
 .bloc:hover,.bloc:focus-visible{border-color:var(--accent-bord)}
-.bloc b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600}
+.bloc b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-texte);font-weight:400}
 .blocliste.deplacable li{cursor:grab}.blocliste li.glisse{opacity:.4}.blocliste li.cible .bloc{border-color:var(--lien)}
 .blocliste .modif{position:absolute;right:2px;top:3px;width:24px;height:24px;opacity:0;background:var(--feuille)}
 .blocliste li:hover .modif,.blocliste .modif:focus-visible{opacity:1}
 
-#blocEtat{margin:0;font-size:12.5px}#blocEtat.erreur{color:var(--alerte)}
+#blocEtat{margin:0;font-size:var(--t-aide)}#blocEtat.erreur{color:var(--alerte)}
 #blocForm{display:grid;gap:12px}
 #blocForm fieldset{border:0;padding:0;margin:0;display:flex;gap:18px}
 #blocForm fieldset label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 #blocTexte{width:100%;min-height:12rem;padding:11px 13px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font:var(--t-texte)/1.5 Inter,system-ui,sans-serif;resize:vertical}
 #blocMsg{margin:0}
 .ocr{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--trait)}
-.depot{display:flex;align-items:baseline;gap:8px;padding:6px 10px;border:1px dashed var(--accent-bord);border-radius:12px;background:var(--feuille);cursor:pointer}
-.depot b{font-size:13.5px;font-weight:600;white-space:nowrap}.depot span{font-size:12px;color:var(--pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.depot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 10px;border:1px dashed var(--accent-bord);border-radius:12px;background:var(--feuille);cursor:pointer}
+.depot b{font-size:var(--t-texte);font-weight:400}.depot span{font-size:var(--t-aide);color:var(--doux)}
 .depot.survol{border-style:solid;background:var(--fond)}
 .ocr-choix{display:flex;flex-direction:column;gap:2px;font-size:13px}
 .ocr-choix label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;color:var(--doux);cursor:pointer}
@@ -346,7 +354,7 @@ td.n{text-align:right;white-space:nowrap}
 .sm-table tr.appui td{background:var(--fond)}.sm-table tr.appui td:first-child{color:var(--ok);font-weight:600}
 
 /* Message temporaire */
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:12px;background:var(--toast);color:var(--toast-tx);font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:12px;background:var(--toast);color:var(--toast-tx);font-size:var(--t-texte);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20}
 #toast button{border:0;background:transparent;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 6px}
 
 /* Pied de page */
@@ -362,7 +370,7 @@ td.n{text-align:right;white-space:nowrap}
 #reseau:hover{border-color:var(--pale);color:var(--encre)}
 #reseau .temoin{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 #reseau.alerte .temoin{background:var(--alerte)}
-@media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:80px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
+@media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:64px}#aideBtn,#reglagesBtn{padding:6px 8px}.bt-tx{display:none}.outils{gap:2px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
 </style>
 <?php if ($s): ?>
 <script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') + $v('accords.js') + $v('fantome.js') ?>"></script>
@@ -374,9 +382,9 @@ td.n{text-align:right;white-space:nowrap}
 <?php if ($s): ?>
   <div class="outils">
     <label class="lum" title="Assombrit tout l'écran ; le texte de la feuille reste lisible"><?= $icone('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') ?><span class="lum-tx">Luminosité</span><input type="range" id="lum" min="0" max="100" step="1" value="100" aria-label="Luminosité de l'écran"><output id="lumTx">100 %</output></label>
-    <button type="button" class="bouton leger petit" id="aideBtn">Mode d'emploi</button>
+    <button type="button" class="bouton leger petit" id="aideBtn" aria-label="Mode d'emploi"><?= $icone('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>') ?><span class="bt-tx">Mode d'emploi</span></button>
     <button type="button" class="icone" id="theme" title="Mode nuit" aria-label="Mode nuit" aria-pressed="false"><span class="lune"><?= $icone('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>') ?></span><span class="soleil"><?= $icone('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') ?></span></button>
-    <button type="button" class="icone" id="reglagesBtn" title="Réglages" aria-label="Réglages"><?= $icone('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') ?></button>
+    <button type="button" class="bouton leger petit" id="reglagesBtn" aria-label="Réglages"><?= $icone('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') ?><span class="bt-tx">Réglages</span></button>
   </div>
 <?php endif; ?>
 </header>
@@ -432,8 +440,9 @@ td.n{text-align:right;white-space:nowrap}
       <div class="etat"><div class="niveau" id="niveau" aria-hidden="true"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><span id="state" role="status">Prêt</span></div>
       <button type="button" id="smBtn" class="pastille sm" aria-pressed="false" title="Faire piloter cette page par les boutons du SpeechMike">SpeechMike : <span id="smTx">désactivé</span></button>
       <div class="actions">
-        <button id="copy" type="button" class="bouton leger">Copier <kbd>F4</kbd></button>
-        <button id="clear" type="button" class="bouton leger">Effacer</button>
+        <button id="copy" type="button" class="bouton clair">Copier <kbd>F4</kbd></button>
+        <span class="actions-sep" aria-hidden="true"></span>
+        <button id="clear" type="button" class="bouton discret">Effacer</button>
       </div>
     </div>
     <div class="zone">
@@ -446,16 +455,16 @@ td.n{text-align:right;white-space:nowrap}
     </div>
     <aside id="blocs" aria-label="Blocs de texte">
       <section class="ocr" aria-label="Indication depuis une image">
-        <div class="titre-panneau"><h2><em>Indication</em></h2><div class="ocr-moteur"><span id="ocrMoteursTx"></span> · <button type="button" class="lien" id="ocrChanger" aria-expanded="false" aria-controls="ocrChoix">changer</button></div></div>
+        <div class="titre-panneau"><h2>Indication</h2><div class="ocr-moteur"><span id="ocrMoteursTx"></span> · <button type="button" class="lien" id="ocrChanger" aria-expanded="false" aria-controls="ocrChoix">Changer</button></div></div>
         <div id="ocrDepot" class="depot" tabindex="0" role="button" aria-describedby="ocrAide">
-          <b><kbd>Ctrl+V</kbd> n'importe où</b>
-          <span id="ocrAide">ou glisser l'image ici</span>
+          <b><kbd>Ctrl+V</kbd> pour coller l'image, n'importe où</b>
+          <span id="ocrAide">ou glissez-la ici</span>
         </div>
         <div id="ocrChoix" class="ocr-choix cache" role="group" aria-label="Moteurs de lecture"></div>
         <div id="ocrApercu" class="ocr-apercu cache"><img id="ocrImg" alt="Image de l'indication"><button type="button" class="icone petit" id="ocrFermer" aria-label="Retirer l'image">×</button></div>
         <ul id="ocrResultats" class="ocr-resultats"></ul>
       </section>
-      <div class="blocs-tete"><h2 title="Clic pour insérer au curseur, ou dire « ajouter » + nom du bloc">Mes <em>blocs</em></h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
+      <div class="blocs-tete"><h2 title="Clic pour insérer au curseur, ou dire « ajouter » + nom du bloc">Mes blocs</h2><button type="button" class="bouton leger petit" id="blocNouveau">+ Nouveau</button></div>
       <div class="onglets" role="group" aria-label="Type de blocs">
         <button type="button" data-cat="tech" aria-pressed="true">Technique <span id="nbTech"></span></button>
         <button type="button" data-cat="cr" aria-pressed="false">Compte rendu <span id="nbCr"></span></button>
@@ -534,6 +543,7 @@ td.n{text-align:right;white-space:nowrap}
       </section>
       <section id="rg-dic" role="tabpanel" aria-labelledby="rgT-dic" hidden>
         <h3>Dictée</h3>
+        <label class="rg-l"><span class="rg-tx"><span class="rg-nom">Vider la feuille après Copier</span><span class="rg-aide">Le texte est copié, puis la feuille est vidée pour le compte rendu suivant. « Annuler » le remet pendant 8 secondes.</span></span><input type="checkbox" class="rg-bascule" id="viderOn"></label>
         <button type="button" class="rg-l rg-lien" id="dicoOuvrir"><span class="rg-tx"><span class="rg-nom">Mon dictionnaire</span><span class="rg-aide" id="dicoResume"></span></span><span class="rg-act">Ouvrir <span class="rg-chev" aria-hidden="true">›</span></span></button>
         <button type="button" class="rg-l rg-lien" id="calOuvrir"><span class="rg-tx"><span class="rg-nom">Mes commandes vocales</span><span class="rg-aide" id="calResume"></span></span><span class="rg-act">Calibrer <span class="rg-chev" aria-hidden="true">›</span></span></button>
         <button type="button" class="rg-l rg-lien" id="ficheOuvrir"><span class="rg-tx"><span class="rg-nom">Mots à apprendre</span><span class="rg-aide">Les mots que vous avez corrigés à la main</span></span><span class="rg-act">Ouvrir <span class="rg-chev" aria-hidden="true">›</span></span></button>

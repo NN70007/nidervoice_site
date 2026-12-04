@@ -280,20 +280,24 @@ async function basculer() {
 
 async function copier() {
   if (!feuille.value) return message("La feuille est vide.");
+  let copie = true;
   try { await navigator.clipboard.writeText(feuille.value); } catch {
-    feuille.focus(); feuille.select(); document.execCommand("copy");
+    feuille.focus(); feuille.select(); copie = document.execCommand("copy");
   }
-  message("Texte copié.");
+  if (!copie) return message("La copie n'a pas fonctionné : sélectionnez le texte et faites Ctrl+C.");
+  // Option « Vider la feuille après Copier » : seulement si la copie a réussi, avec « Annuler » pendant 8 s.
+  if (viderApresCopie()) effacer("Texte copié, feuille vidée.");
+  else message("Texte copié.");
 }
 
-function effacer() {
+function effacer(texte = "Texte effacé.") {
   const ancien = feuille.value;
   if (!ancien) return;
   feuille.focus();
   feuille.select();
   if (!document.execCommand("delete")) feuille.value = "";
   retours.modifie(feuille.value);
-  message("Texte effacé.", () => {
+  message(texte, () => {
     feuille.value = ancien + feuille.value;
     retours.modifie(feuille.value);
     feuille.focus();
@@ -303,7 +307,7 @@ function effacer() {
 
 $("rec").addEventListener("click", basculer);
 $("copy").addEventListener("click", copier);
-$("clear").addEventListener("click", effacer);
+$("clear").addEventListener("click", () => effacer());
 document.addEventListener("keydown", (e) => {
   if (e.key === "F2" && pret) { e.preventDefault(); basculer(); }
   if (e.key === "F4" && pret) { e.preventDefault(); copier(); }
@@ -1288,6 +1292,7 @@ $("reglagesBtn").addEventListener("click", () => {
   for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
   $("accordsOn").checked = accordsActifs();
   $("soulignerOn").checked = soulignerActif();
+  $("viderOn").checked = viderApresCopie();
 });
 /* ---------- Effacement de mes données ---------- */
 
@@ -1328,6 +1333,12 @@ $("soulignerOn").addEventListener("change", (e) => {
   const err = mesBlocs ? mesBlocs.regler("souligner", e.target.checked) : "Réglage indisponible.";
   if (err) { message(err); e.target.checked = soulignerActif(); }
   appliquerSouligner();
+});
+
+function viderApresCopie() { return !!mesBlocs && mesBlocs.reglage("viderApresCopie") === true; }
+$("viderOn").addEventListener("change", (e) => {
+  const err = mesBlocs ? mesBlocs.regler("viderApresCopie", e.target.checked) : "Réglage indisponible.";
+  if (err) { message(err); e.target.checked = viderApresCopie(); }
 });
 
 $("blocTri").addEventListener("change", (e) => {
