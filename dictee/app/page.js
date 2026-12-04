@@ -476,7 +476,24 @@ async function ouvrirBlocs() {
 
 /** Insère le texte d'un bloc au curseur, sur ses propres lignes. Le texte est copié tel quel ; sa première partie
  *  [à compléter] est ensuite sélectionnée. */
+/** Nombre d'insertions par bloc, gardé sur ce poste seulement (aucun texte, seulement les identifiants). */
+function utilisations() {
+  try { return JSON.parse(localStorage.getItem("nv-blocs-usage")) || {}; } catch { return {}; }
+}
+function compterBloc(id) {
+  const u = utilisations();
+  u[id] = (u[id] || 0) + 1;
+  try { localStorage.setItem("nv-blocs-usage", JSON.stringify(u)); } catch { /* stockage indisponible : ordre alphabétique */ }
+}
+function triBlocs() {
+  const alpha = (x, y) => x.titre.localeCompare(y.titre, "fr");
+  if ((mesBlocs && mesBlocs.reglage("tri")) !== "usage") return alpha;
+  const u = utilisations();
+  return (x, y) => (u[y.id] || 0) - (u[x.id] || 0) || alpha(x, y);
+}
+
 function insererBloc(b) {
+  compterBloc(b.id);
   const debut = Math.min(feuille.selectionStart, feuille.selectionEnd);
   insererLignes(b.texte, "Bloc « " + b.titre + " » inséré.");
   champSuivant(debut, feuille.selectionEnd);
@@ -552,18 +569,16 @@ function afficherBlocs() {
   $("blocCherche").classList.toggle("cache", parOnglet <= 15 && !$("blocCherche").value); // la recherche n'apparaît qu'avec beaucoup de blocs
   const q = blocs.simple($("blocCherche").value);
   const vus = liste.filter((b) => b.cat === onglet && (!q || blocs.simple(b.titre + " " + b.texte).includes(q)))
-    .sort((x, y) => x.titre.localeCompare(y.titre, "fr"));
+    .sort(triBlocs());
   $("blocListe").replaceChildren(...vus.map((b) => {
     const li = document.createElement("li");
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "bloc";
-    bouton.title = b.texte + "\n\nClic : insérer au curseur · dire « ajouter " + b.titre.toLowerCase() + " »";
+    bouton.title = b.titre + "\n\n" + b.texte + "\n\nClic : insérer au curseur · dire « ajouter " + b.titre.toLowerCase() + " »";
     const titre = document.createElement("b");
     titre.textContent = b.titre;
-    const apercu = document.createElement("span");
-    apercu.textContent = b.texte.replace(/\s+/g, " ");
-    bouton.append(titre, apercu);
+    bouton.append(titre);
     bouton.addEventListener("mousedown", (e) => e.preventDefault()); // garde le curseur dans la feuille
     bouton.addEventListener("click", () => insererBloc(b));
     const modifier = document.createElement("button");
@@ -879,5 +894,14 @@ $("smDefaut").addEventListener("click", () => {
   $("smMsg").textContent = mesBlocs ? (mesBlocs.regler("speechmike", sm.PAR_DEFAUT) || "Réglages de départ remis.") : "";
   smRemplir();
 });
-$("reglagesBtn").addEventListener("click", () => { smAfficher(); smRemplir(); remplirRemplacements(); });
+$("reglagesBtn").addEventListener("click", () => {
+  smAfficher(); smRemplir(); remplirRemplacements();
+  const tri = (mesBlocs && mesBlocs.reglage("tri")) || "alpha";
+  for (const r of document.querySelectorAll("input[name=blocTri]")) r.checked = r.value === tri;
+});
+$("blocTri").addEventListener("change", (e) => {
+  const err = mesBlocs ? mesBlocs.regler("tri", e.target.value) : "Blocs indisponibles.";
+  if (err) message(err);
+  afficherBlocs();
+});
 sm.preparer(smAppui, smAfficher).then(smAfficher).catch(() => smAfficher());

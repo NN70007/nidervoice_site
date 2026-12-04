@@ -129,18 +129,17 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 .lum input{width:120px;accent-color:var(--lien)}.lum output{width:3.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .marque img,.pied img{filter:brightness(var(--lum-logo,1))}
 .bouton.petit{padding:6px 12px;font-size:14px}
-.onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
-.onglets button{height:30px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.onglets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px;padding:4px;border-radius:12px;background:var(--feuille);border:1px solid var(--trait)}
+.onglets button{height:30px;padding:0 4px;border:0;border-radius:9px;background:transparent;color:var(--doux);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .onglets button[aria-pressed=true]{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--accent-bord)}
 .onglets span{font-weight:400;opacity:.8;font-size:12px}
 #blocCherche{width:100%;padding:6px 10px;border:1px solid var(--trait);border-radius:10px;background:var(--feuille);font-size:14px}
-.blocliste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;min-height:0}
+.blocliste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;min-height:0}
 .blocliste li{position:relative;display:flex}
-.bloc{flex:1;min-width:0;height:28px;text-align:left;display:flex;align-items:baseline;gap:8px;padding:5px 30px 5px 10px;border-radius:7px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer;white-space:nowrap;overflow:hidden}
+.bloc{flex:1;min-width:0;height:30px;text-align:left;display:flex;align-items:center;padding:5px 8px;border-radius:7px;border:1px solid var(--trait);background:var(--feuille);cursor:pointer;white-space:nowrap;overflow:hidden}
 .bloc:hover,.bloc:focus-visible{border-color:var(--accent-bord)}
-.bloc b{flex:none;max-width:72%;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:600}
-.bloc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--pale)}
-.blocliste .modif{position:absolute;right:2px;top:2px;width:24px;height:24px;opacity:0}
+.bloc b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600}
+.blocliste .modif{position:absolute;right:2px;top:3px;width:24px;height:24px;opacity:0;background:var(--feuille)}
 .blocliste li:hover .modif,.blocliste .modif:focus-visible{opacity:1}
 
 #blocEtat{margin:0;font-size:12.5px}#blocEtat.erreur{color:var(--alerte)}
@@ -168,6 +167,7 @@ kbd{font:500 11.5px Inter,sans-serif;padding:1px 5px;border-radius:5px;border:1p
 @media (max-width:900px){#blocs{max-width:none;position:static;max-height:none}}
 
 /* Fenêtres */
+.tri{border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap}.tri label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 .mode{margin:0 0 8px;padding-left:1.3em;display:grid;gap:10px;font-size:14.5px;line-height:1.5}.mode b{font-weight:600}
 dialog{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--trait);border-radius:16px;background:var(--feuille);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog.large{width:min(46rem,calc(100vw - 32px))}
@@ -371,6 +371,13 @@ td.n{text-align:right;white-space:nowrap}
         <div class="ligne"><button type="submit" class="bouton">Enregistrer</button><span id="changeMsg" class="note"></span></div>
       </form>
     </details>
+    <hr class="sep">
+    <h3>Ordre des blocs</h3>
+    <fieldset class="tri" id="blocTri"><legend class="lecteur">Ordre des blocs</legend>
+      <label><input type="radio" name="blocTri" value="alpha" checked> Alphabétique</label>
+      <label><input type="radio" name="blocTri" value="usage"> Les plus utilisés en premier</label>
+    </fieldset>
+    <p class="note">L'utilisation est comptée sur ce poste.</p>
     <hr class="sep">
     <h3>SpeechMike</h3>
     <p>Le bouton « SpeechMike » de la barre donne le micro à cette page ; cliquez à nouveau pour le rendre au logiciel de l'hôpital. Pendant qu'il est activé, évitez de dicter en même temps dans l'autre logiciel.</p>
