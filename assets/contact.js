@@ -10,7 +10,7 @@
     envoi: { fr: "Envoi en cours…", en: "Sending…", es: "Enviando…", de: "Wird gesendet…" },
     ok: { fr: "Message envoyé. La réponse sera adressée à ", en: "Message sent. The reply will be addressed to ", es: "Mensaje enviado. La respuesta se enviará a ", de: "Nachricht gesendet. Die Antwort geht an " },
     echec: { fr: "L'envoi n'a pas abouti. Le message peut être envoyé par e-mail à ", en: "Sending did not succeed. The message can be sent by e-mail to ", es: "El envío no se ha completado. El mensaje puede enviarse por correo a ", de: "Das Senden ist nicht gelungen. Die Nachricht kann per E-Mail gesendet werden an " },
-    gokyo: { fr: "Votre demande sera traitée par GOKYO S.à r.l.-S, distributeur exclusif de NiderVoice, qui vous répondra directement.", en: "Your request will be handled by GOKYO S.à r.l.-S, the exclusive distributor of NiderVoice, which will reply to you directly.", es: "Su solicitud será atendida por GOKYO S.à r.l.-S, distribuidor exclusivo de NiderVoice, que le responderá directamente.", de: "Ihre Anfrage wird von GOKYO S.à r.l.-S, dem exklusiven Vertriebspartner von NiderVoice, bearbeitet, der Ihnen direkt antwortet." },
+    securite: { fr: "Votre signalement sera adressé directement à l'équipe technique.", en: "Your report will be sent directly to the technical team.", es: "Su notificación se enviará directamente al equipo técnico.", de: "Ihre Meldung geht direkt an das technische Team." },
     okGokyo: { fr: "Demande transmise à GOKYO S.à r.l.-S. La réponse sera adressée à ", en: "Request forwarded to GOKYO S.à r.l.-S. The reply will be addressed to ", es: "Solicitud transmitida a GOKYO S.à r.l.-S. La respuesta se enviará a ", de: "Anfrage an GOKYO S.à r.l.-S weitergeleitet. Die Antwort geht an " },
     limite: { fr: "Trop de messages reçus en peu de temps. Écrire directement à ", en: "Too many messages received in a short time. Please write directly to ", es: "Demasiados mensajes recibidos en poco tiempo. Escriba directamente a ", de: "Zu viele Nachrichten in kurzer Zeit. Bitte direkt schreiben an " }
   };
@@ -44,17 +44,17 @@
     if (manque.length) return { erreur: M.req[langue()] + manque.join(", ") + "." };
     if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return { erreur: M.mail[langue()] };
     var sujet = (form.getAttribute("data-sujet") || location.hostname) + (v.objet ? " – " + v.objet : "") + (v.nom ? " – " + v.nom : "");
-    var com = commercial(form);
-    return { a: com ? form.getAttribute("data-u-com") + "@" + form.getAttribute("data-d-com") : form.getAttribute("data-u") + "@" + form.getAttribute("data-d"), commercial: com, valeurs: v, sujet: sujet, corps: lignes.join("\n") + "\n\n" + (v.message || "") + "\n" };
+    var sec = securite(form);
+    return { a: form.getAttribute("data-u") + "@" + form.getAttribute("data-d"), securite: sec, valeurs: v, sujet: sujet, corps: lignes.join("\n") + "\n\n" + (v.message || "") + "\n" };
   }
-  // Objet commercial (option marquée data-canal="commercial") : demande traitée par le distributeur
-  function commercial(form) {
+  // Signalement de vulnérabilité (option marquée data-canal="securite") : équipe technique ; tout le reste : distributeur
+  function securite(form) {
     var s = form.querySelector('select[data-cf="objet"]'), o = s && s.options[s.selectedIndex];
-    return !!(o && o.getAttribute("data-canal") === "commercial");
+    return !!(o && o.getAttribute("data-canal") === "securite");
   }
   function avis(form) {
     var p = form.querySelector("[data-cf-canal]"); if (!p) return;
-    var c = commercial(form); p.hidden = !c; p.textContent = c ? M.gokyo[langue()] : "";
+    var c = securite(form); p.hidden = !c; p.textContent = c ? M.securite[langue()] : "";
   }
   function dire(form, texte, erreur) {
     var s = form.querySelector(".cf-status"); if (!s) return;
@@ -65,7 +65,7 @@
     var api = form.getAttribute("data-api"), piege = form.querySelector("[data-cf-piege]");
     var charge = { action: "contact", page: location.pathname, langue: langue(), site: piege ? piege.value : "" }, k;
     for (k in m.valeurs) if (Object.prototype.hasOwnProperty.call(m.valeurs, k)) charge[k] = m.valeurs[k];
-    if (m.commercial) charge.canal = "commercial";
+    if (m.securite) charge.canal = "securite";
     var ctl = window.AbortController ? new AbortController() : null, fin = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : 0;
     return fetch(api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(charge), redirect: "follow", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json(); })
@@ -81,7 +81,7 @@
       var m = composer(form); if (m.erreur) { dire(form, m.erreur, true); return; }
       occupe = true; if (bouton) bouton.disabled = true; repli(form, false); dire(form, M.envoi[langue()], false);
       envoyer(form, m).then(function (j) {
-        if (j && j.ok) { var adr = m.valeurs.email; form.reset(); traduire(form); avis(form); dire(form, (m.commercial ? M.okGokyo : M.ok)[langue()] + adr + ".", false); }
+        if (j && j.ok) { var adr = m.valeurs.email; form.reset(); traduire(form); avis(form); dire(form, (m.securite ? M.ok : M.okGokyo)[langue()] + adr + ".", false); }
         else if (j && j.code === "limite") { dire(form, M.limite[langue()] + m.a + ".", true); repli(form, true); }
         else { dire(form, M.echec[langue()] + m.a + ".", true); repli(form, true); }
       }, function () { dire(form, M.echec[langue()] + m.a + ".", true); repli(form, true); })
