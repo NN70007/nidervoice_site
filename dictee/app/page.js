@@ -1062,6 +1062,17 @@ const COMMANDES = ["point", "virgule", "deux points", "point-virgule", "point d'
 const normal = (t) => t.toLowerCase().replace(/[’']/g, "'").replace(/[.,;:!?()«»"]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
 let calibrage = false;
 
+/** Résultat gardé de chaque calibrage (date, prises bien reconnues), pour le retrouver en rouvrant la fenêtre. */
+const mesCalibrages = () => (mesBlocs && mesBlocs.reglage("calibrage")) || {};
+const dateCourte = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+function resumeCalibrage(c) {
+  const r = mesCalibrages()[c];
+  if (!r) return "";
+  const variantes = mesRemplacements().filter((p) => p.origine === "calibrage" && p.voulu === c).map((p) => p.ecrit);
+  return "Calibrée le " + dateCourte(r.le) + " · " + r.bien + " sur " + r.sur + " bien reconnue" + (r.bien > 1 ? "s" : "")
+    + (variantes.length ? " · variante" + (variantes.length > 1 ? "s" : "") + " : « " + variantes.join(" », « ") + " »" : "");
+}
+
 function remplirCalibrage() {
   $("calListe").replaceChildren(...COMMANDES.map((c, i) => {
     const tr = document.createElement("tr");
@@ -1070,11 +1081,12 @@ function remplirCalibrage() {
     const res = document.createElement("td");
     res.className = "res";
     res.id = "calRes" + i;
+    res.textContent = resumeCalibrage(c);
     const b = document.createElement("td");
     const bt = document.createElement("button");
     bt.type = "button";
     bt.className = "bouton leger petit";
-    bt.textContent = "Calibrer";
+    bt.textContent = mesCalibrages()[c] ? "Recalibrer" : "Calibrer";
     bt.addEventListener("click", () => calibrer(i, bt));
     b.append(bt);
     tr.append(nom, res, b);
@@ -1128,6 +1140,7 @@ async function calibrer(i, bouton) {
       (err ? refus : ajouts).push(v);
     }
     const bien = entendus.filter((t) => normal(t) === normal(commande)).length;
+    if (entendus.length) mesBlocs.regler("calibrage", { ...mesCalibrages(), [commande]: { le: Date.now(), bien, sur: entendus.length } });
     res.textContent = !entendus.length ? "Rien entendu. Vérifiez le micro et recommencez."
       : (bien + " sur " + entendus.length + " bien reconnue" + (bien > 1 ? "s" : "")
         + (ajouts.length ? " · ajouté : « " + ajouts.join(" », « ") + " »" : "")
@@ -1137,7 +1150,7 @@ async function calibrer(i, bouton) {
     res.textContent = "Micro inaccessible : " + e.message;
   } finally {
     afficherNiveau(0);
-    bouton.textContent = "Calibrer";
+    bouton.textContent = mesCalibrages()[commande] ? "Recalibrer" : "Calibrer";
     for (const b of $("calListe").querySelectorAll("button")) b.disabled = false;
     calibrage = false;
   }
