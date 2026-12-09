@@ -47,10 +47,16 @@ const TEXTE = "Essai normal, essai gras, essai souligné.";
 const HTML = "<html><body><!--StartFragment--><span>Essai normal, </span><b>essai gras</b><span>, </span><u>essai souligné</u><span>.</span><!--EndFragment--></body></html>";
 const RTF = "{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0 Arial;}}\\f0\\fs22 Essai normal, {\\b essai gras}, {\\ul essai soulign\\'e9}.\\par}";
 
+// D : reproduit exactement la structure HTML que le logiciel de saisie produit lui-même (relevée le 09/12/2026).
+const P = '<p style="margin-left:0px;margin-top:0px;margin-bottom:0px;">';
+const COPIE = "<html><body>" + P + "Essai normal</p>" + P + "<b>Essai gras</b></p>" + P + "<u>Essai souligné</u></p>" + P + "Fin <b>gras</b> et <u>souligné</u> dans la ligne.</p></body></html>";
+const COPIE_TXT = "Essai normal\nEssai gras\nEssai souligné\nFin gras et souligné dans la ligne.";
+
 let essai = null;
 document.addEventListener("copy", (e) => {
   if (!essai) return;
   const d = e.clipboardData;
+  if (essai === "copie") { d.setData("text/plain", COPIE_TXT); d.setData("text/html", COPIE); e.preventDefault(); return; }
   d.setData("text/plain", TEXTE);
   if (essai === "html" || essai === "tous") d.setData("text/html", HTML);
   if (essai === "rtf" || essai === "tous") d.setData("text/rtf", RTF);
