@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Page de diagnostic du presse-papiers : tout reste dans ce navigateur, aucune connexion n'est permise. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; form-action 'none'">
+<title>Test du presse-papiers — NiderVoice</title>
+<style>
+body{margin:0;padding:24px;background:#07090E;color:#BAC4D0;font:15px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:60rem;margin:0 auto}
+h1{font-weight:400;font-size:26px;margin:0 0 6px}
+h2{font-size:17px;margin:28px 0 8px}
+p{margin:0 0 10px;color:#8995A4}
+.zone{border:1px dashed rgba(140,180,218,.45);border-radius:12px;padding:18px;min-height:60px;background:#0E141E;color:#BAC4D0}
+.zone:focus{outline:2px solid #8CB4DA}
+button{padding:9px 16px;border-radius:10px;border:1px solid rgba(90,140,200,.30);background:#142033;color:#AFC0D4;font:inherit;cursor:pointer;margin:4px 8px 4px 0}
+pre{white-space:pre-wrap;word-break:break-all;background:#0E141E;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px;font:12.5px/1.45 Consolas,monospace;max-height:22rem;overflow:auto}
+.ok{color:#7FBF98}
+.att{color:#D9A66B}
+</style>
+</head>
+<body>
+<main>
+<h1>Test du presse-papiers</h1>
+<p>Tout se passe dans ce navigateur : rien n'est envoyé. N'utilisez <b>aucun document réel</b> : écrivez dans votre logiciel de saisie quelques mots de test, dont un en gras et un souligné.</p>
+
+<h2>1. Ce que votre logiciel met dans le presse-papiers</h2>
+<p>Dans votre logiciel, sélectionnez votre texte de test (avec gras et souligné), Ctrl+C, puis cliquez dans le cadre ci-dessous et faites Ctrl+V.</p>
+<div id="depot" class="zone" tabindex="0" role="textbox" aria-label="Coller ici">Cliquez ici, puis Ctrl+V</div>
+<div id="resultat"></div>
+<button type="button" id="copierRes" hidden>Copier ce résultat (pour l'envoyer à Claude)</button>
+<span id="copieOk" class="ok"></span>
+
+<h2>2. Ce que votre logiciel accepte</h2>
+<p>Cliquez sur un bouton, puis collez (Ctrl+V) dans votre logiciel. Notez pour chaque bouton si « gras » et « souligné » gardent leur mise en forme.</p>
+<button type="button" data-essai="html">A. Format page web</button>
+<button type="button" data-essai="rtf">B. Format RTF</button>
+<button type="button" data-essai="tous">C. Tous les formats ensemble</button>
+<p id="essaiMsg"></p>
+</main>
+<script src="pp.js"></script>
+</body>
+</html>
