@@ -19,6 +19,10 @@ button{padding:9px 16px;border-radius:10px;border:1px solid rgba(90,140,200,.30)
 pre{white-space:pre-wrap;word-break:break-all;background:#0E141E;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px;font:12.5px/1.45 Consolas,monospace;max-height:22rem;overflow:auto}
 .ok{color:#7FBF98}
 .att{color:#D9A66B}
+.essai{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;margin:0 0 10px}
+.essai pre{margin:0;max-height:none}
+.essai h3{grid-column:1/-1;margin:14px 0 0;font-size:15px;color:#BAC4D0}
+.essai button{margin:0}
 </style>
 </head>
 <body>
@@ -40,6 +44,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0E141E;border:1px soli
 <button type="button" data-essai="tous">C. Tous les formats ensemble</button>
 <button type="button" data-essai="copie">D. Format identique à votre logiciel</button>
 <p id="essaiMsg"></p>
+
+<h2>3. Mise en forme en texte brut</h2>
+<p>Chaque essai est du texte brut : il passe partout. Cliquez sur « Copier », collez dans votre logiciel, puis notez les essais qui s'affichent correctement, à l'écran et à l'impression. Le numéro de l'essai est collé avec le texte.</p>
+<div id="essaisBruts"></div>
+<p id="brutMsg" class="ok"></p>
 </main>
 <script src="pp.js"></script>
 </body>

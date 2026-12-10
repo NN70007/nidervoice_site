@@ -73,3 +73,85 @@ for (const b of document.querySelectorAll("[data-essai]")) {
       : "La copie a été refusée par le navigateur.";
   });
 }
+
+// ---------- 3. Essais de mise en forme en texte brut ----------
+// Chaque essai ne contient que du texte : on vérifie seulement quels caractères s'affichent bien
+// dans le logiciel de destination (écran, impression, export).
+const NBSP = " ";
+const ESSAIS = [
+  ["Titres", [
+    ["T1", "Titre souligné par traits fins", "T1 CONCLUSION\n──────────"],
+    ["T2", "Titre souligné par tirets", "T2 CONCLUSION\n----------"],
+    ["T3", "Titre souligné par signes égal", "T3 CONCLUSION\n=========="],
+    ["T4", "Titre souligné par tirets bas", "T4 CONCLUSION\n__________"],
+    ["T5", "Titre souligné par traits épais", "T5 CONCLUSION\n━━━━━━━━━━"],
+    ["T6", "Titre souligné par tirets longs", "T6 CONCLUSION\n——————————"],
+    ["T7", "Titre en majuscules avec deux-points", "T7 CONCLUSION :"],
+    ["T8", "Titre encadré", "T8 ┌────────────┐\n   │ CONCLUSION │\n   └────────────┘"],
+    ["T9", "Lettres soulignées (caractère combinant)", "T9 C̲O̲N̲C̲L̲U̲S̲I̲O̲N̲"],
+    ["T10", "Faux gras (lettres mathématiques, à éviter en pratique)", "T10 𝐂𝐎𝐍𝐂𝐋𝐔𝐒𝐈𝐎𝐍"],
+  ]],
+  ["Puces", [
+    ["P1", "Puce ronde", "P1\n• Premier élément\n• Deuxième élément"],
+    ["P2", "Tiret", "P2\n- Premier élément\n- Deuxième élément"],
+    ["P3", "Tiret moyen", "P3\n– Premier élément\n– Deuxième élément"],
+    ["P4", "Petit carré", "P4\n▪ Premier élément\n▪ Deuxième élément"],
+    ["P5", "Triangle", "P5\n► Premier élément\n► Deuxième élément"],
+    ["P6", "Flèche", "P6\n→ Premier élément\n→ Deuxième élément"],
+  ]],
+  ["Numéros", [
+    ["N1", "Chiffre et point", "N1\n1. Premier élément\n2. Deuxième élément"],
+    ["N2", "Chiffre et parenthèse", "N2\n1) Premier élément\n2) Deuxième élément"],
+    ["N3", "Lettres", "N3\na) Premier élément\nb) Deuxième élément"],
+    ["N4", "Chiffres romains", "N4\nI. Premier élément\nII. Deuxième élément"],
+  ]],
+  ["Retraits", [
+    ["R1", "Quatre espaces", "R1\nTexte normal\n    Ligne en retrait\n        Ligne en double retrait"],
+    ["R2", "Tabulation", "R2\nTexte normal\n\tLigne en retrait\n\t\tLigne en double retrait"],
+    ["R3", "Espaces insécables", "R3\nTexte normal\n" + NBSP.repeat(4) + "Ligne en retrait\n" + NBSP.repeat(8) + "Ligne en double retrait"],
+    ["R4", "Puce en retrait", "R4\n• Élément principal\n    – Sous-élément\n    – Sous-élément"],
+  ]],
+  ["Compte rendu complet", [
+    ["CR", "Exemple fictif avec titres, puces, numéros et retrait", "CR\nINDICATION\n──────────\nDouleur thoracique. Bilan.\n\nTECHNIQUE\n─────────\nScanner thoracique sans injection.\n\nRÉSULTATS\n─────────\n• Parenchyme pulmonaire : pas de nodule.\n• Plèvre : pas d'épanchement.\n    – à droite : normal\n    – à gauche : normal\n\nCONCLUSION\n──────────\n1. Examen sans anomalie.\n2. Pas de contrôle nécessaire."],
+  ]],
+];
+
+function copierTexte(texte, nom) {
+  const fini = (ok) => { $("brutMsg").textContent = ok ? "Copié (" + nom + "). Collez maintenant dans votre logiciel." : "La copie a été refusée par le navigateur."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texte).then(() => fini(true), () => fini(copieAncienne(texte)));
+  } else {
+    fini(copieAncienne(texte));
+  }
+}
+function copieAncienne(texte) {
+  const zone = document.createElement("textarea");
+  zone.value = texte;
+  zone.setAttribute("readonly", "");
+  zone.style.position = "fixed";
+  zone.style.opacity = "0";
+  document.body.append(zone);
+  zone.select();
+  const ok = document.execCommand("copy");
+  zone.remove();
+  return ok;
+}
+
+for (const [groupe, essais] of ESSAIS) {
+  const bloc = document.createElement("div");
+  bloc.className = "essai";
+  const h = document.createElement("h3");
+  h.textContent = groupe;
+  bloc.append(h);
+  for (const [code, titre, texte] of essais) {
+    const pre = document.createElement("pre");
+    pre.textContent = texte;
+    pre.title = titre;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Copier " + code;
+    b.addEventListener("click", () => copierTexte(texte, code));
+    bloc.append(pre, b);
+  }
+  $("essaisBruts").append(bloc);
+}
