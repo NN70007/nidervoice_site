@@ -148,6 +148,8 @@ input:focus{border-color:var(--lien);outline:none}
 .niveau i{display:block;width:7px;height:14px;border-radius:2px;background:var(--trait)}
 .niveau i.allume.v{background:var(--vu-v)}.niveau i.allume.j{background:var(--vu-j)}.niveau i.allume.r{background:var(--vu-r)}
 .actions{display:flex;align-items:center;gap:8px}
+.mef{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mef .bouton{padding:5px 11px;font-weight:400}
 .actions-sep{width:1px;height:24px;background:var(--trait);margin:0 4px}
 .bouton.clair{background:color-mix(in srgb,var(--lien) 13%,transparent);border-color:transparent;color:var(--lien)}
 .bouton.clair:hover{background:color-mix(in srgb,var(--lien) 20%,transparent)}
@@ -373,7 +375,7 @@ td.n{text-align:right;white-space:nowrap}
 @media (max-width:640px){.lum-tx,.lum output{display:none}.lum input{width:64px}#aideBtn,#reglagesBtn{padding:6px 8px}.bt-tx{display:none}.outils{gap:2px}.marque span{display:none}kbd{display:none}.etat{order:3;flex-basis:100%;padding:0 4px}.actions{margin-left:auto}#reseau{text-align:left}.temoins{margin-left:0}#rec{min-width:0}#reseau{margin-left:0}.chiffres{grid-template-columns:1fr}}
 </style>
 <?php if ($s): ?>
-<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') + $v('accords.js') + $v('fantome.js') ?>"></script>
+<script type="module" src="app/page.js?v=<?= $v('page.js') + $v('moteur.js') + $v('reseau.js') + $v('retours.js') + $v('blocs.js') + $v('ocr.js') + $v('ocr-ia.js') + $v('remplacements.js') + $v('soulignes.js') + $v('speechmike.js') + $v('accords.js') + $v('fantome.js') + $v('mise-en-forme.js') ?>"></script>
 <?php endif; ?>
 </head>
 <body>
@@ -445,6 +447,14 @@ td.n{text-align:right;white-space:nowrap}
         <button id="clear" type="button" class="bouton discret">Effacer</button>
       </div>
     </div>
+    <div class="mef" role="toolbar" aria-label="Mise en forme en texte brut">
+      <button type="button" class="bouton leger petit" data-mef="titre" title="Ligne en majuscules, soulignée de tirets (Ctrl+Alt+T)">Titre</button>
+      <button type="button" class="bouton leger petit" data-mef="majuscules" title="Sélection en majuscules">Majuscules</button>
+      <button type="button" class="bouton leger petit" data-mef="puces" title="Puces • (Ctrl+Alt+P)">• Puces</button>
+      <button type="button" class="bouton leger petit" data-mef="numeros" title="Numéros 1) 2) 3) (Ctrl+Alt+N)">1) Numéros</button>
+      <button type="button" class="bouton leger petit" data-mef="retrait" title="Retrait de 4 espaces (Tab)">Retrait</button>
+      <button type="button" class="bouton leger petit" data-mef="sansRetrait" title="Retirer le retrait (Maj+Tab)">Retirer retrait</button>
+    </div>
     <div class="zone">
     <div class="feuille-cadre">
       <textarea id="text" spellcheck="false" aria-label="Texte dicté" placeholder="Cliquez où le texte doit aller, puis dictez. Vous pouvez déplacer le curseur pendant la dictée."></textarea>
@@ -496,6 +506,7 @@ td.n{text-align:right;white-space:nowrap}
       <li><b>Mots soulignés.</b> Un mot souligné d'une vague est un mot sur lequel la reconnaissance a hésité, ou un accord du pluriel à vérifier : relisez-le. Les accords certains (« multiples plage » → « plages ») sont faits tout seuls.</li>
       <li><b>Corrections.</b> Quand vous corrigez un mot à la main, la page propose de le remplacer toujours. La liste se modifie dans Réglages.</li>
       <li><b>SpeechMike.</b> Le bouton « SpeechMike » de la barre donne les boutons du micro à cette page ; cliquez à nouveau pour les rendre au logiciel de l'hôpital. Le rôle de chaque bouton se choisit dans Réglages.</li>
+      <li><b>Mise en forme.</b> Les boutons au-dessus de la feuille agissent sur la ligne du curseur ou sur les lignes sélectionnées : titre en majuscules souligné de tirets, puces, numéros, retrait. Un second clic retire la mise en forme. Tout reste en texte simple, pour être gardé au collage dans le compte rendu.</li>
       <li><b>Copier.</b> <kbd>F4</kbd> copie tout le texte, à coller dans le compte rendu.</li>
     </ol>
     <h3>Commandes vocales</h3>
@@ -517,7 +528,7 @@ td.n{text-align:right;white-space:nowrap}
       <dt>« suivant » ou « champ suivant »</dt><dd>sélectionne la prochaine partie [à compléter] d'un bloc (aussi : touche Tab)</dd>
     </dl>
     <h3>Clavier</h3>
-    <dl class="cmd"><dt><kbd>F2</kbd></dt><dd>démarrer ou arrêter la dictée</dd><dt><kbd>F4</kbd></dt><dd>copier tout le texte</dd></dl>
+    <dl class="cmd"><dt><kbd>F2</kbd></dt><dd>démarrer ou arrêter la dictée</dd><dt><kbd>F4</kbd></dt><dd>copier tout le texte</dd><dt><kbd>Ctrl+Alt+T</kbd></dt><dd>titre</dd><dt><kbd>Ctrl+Alt+P</kbd></dt><dd>puces</dd><dt><kbd>Ctrl+Alt+N</kbd></dt><dd>numéros</dd><dt><kbd>Tab</kbd> / <kbd>Maj+Tab</kbd></dt><dd>retrait / retirer le retrait (Tab passe d'abord aux parties [à compléter] s'il y en a)</dd></dl>
     <h3>Le texte n'est pas enregistré</h3>
     <p>Copiez-le avant de fermer la page : il n'existe que dans ce navigateur.</p>
   </div>

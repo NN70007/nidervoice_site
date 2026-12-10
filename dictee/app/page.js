@@ -14,6 +14,7 @@ import * as soulignes from "./soulignes.js?v=1";
 import * as fantomes from "./fantome.js?v=1";
 import * as sm from "./speechmike.js?v=1";
 import * as accords from "./accords.js?v=1";
+import * as mef from "./mise-en-forme.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const feuille = $("text");
@@ -671,11 +672,36 @@ function champSuivant(depuis = feuille.selectionEnd, jusque = Infinity) {
 }
 
 feuille.addEventListener("keydown", (e) => {
-  if (e.key !== "Tab" || e.shiftKey || e.ctrlKey || e.altKey) return;
-  CHAMP.lastIndex = 0;
-  if (!CHAMP.test(feuille.value)) return; // pas de partie à compléter : Tab garde son rôle habituel
+  if (e.key !== "Tab" || e.ctrlKey || e.altKey) return;
   e.preventDefault();
-  champSuivant(feuille.selectionEnd);
+  if (e.shiftKey) return mettreEnFormeLignes("sansRetrait");
+  CHAMP.lastIndex = 0;
+  if (CHAMP.test(feuille.value)) champSuivant(feuille.selectionEnd); // d'abord les parties [à compléter] d'un bloc
+  else mettreEnFormeLignes("retrait");
+});
+
+/* ---------- Mise en forme en texte brut (titres, puces, numéros, retraits) ---------- */
+function mettreEnFormeLignes(nom) {
+  feuille.focus();
+  const r = mef[nom](feuille.value, feuille.selectionStart, feuille.selectionEnd);
+  if (!r || feuille.value.slice(r.de, r.a) === r.texte) return;
+  interne = true;
+  try { remplacer(r.de, r.a, r.texte); } finally { interne = false; }
+  retours.modifie(feuille.value, true); // une mise en forme n'est pas une correction de mot
+  feuille.setSelectionRange(r.selDe, r.selA);
+  if (pret) moteur.reinitialiser(feuille.value.slice(0, feuille.selectionStart));
+  derniere = { valeur: feuille.value, pos: feuille.selectionEnd };
+}
+for (const b of document.querySelectorAll("[data-mef]")) {
+  b.addEventListener("mousedown", (e) => e.preventDefault()); // garde le curseur et la sélection dans la feuille
+  b.addEventListener("click", () => mettreEnFormeLignes(b.dataset.mef));
+}
+const RACCOURCIS_MEF = { t: "titre", p: "puces", n: "numeros" };
+feuille.addEventListener("keydown", (e) => {
+  const nom = e.ctrlKey && e.altKey && !e.shiftKey && RACCOURCIS_MEF[e.code.replace("Key", "").toLowerCase()];
+  if (!nom) return;
+  e.preventDefault();
+  mettreEnFormeLignes(nom);
 });
 
 function afficherBlocs() {
