@@ -124,7 +124,7 @@ export async function envoyer(csrf, clePublique, modele) {
   const aad = new Uint8Array(9);
   aad.set(octets.encode("NVD1"));
   aad[8] = 1; // morceau 0, dernier
-  // Même format que le dépôt chiffré (depot/app.js), lu par C:\DicteeLab\depot\recuperer_depot.py.
+  // Même format que le dépôt chiffré (ancienne page depot, retirée le 23/12/2026), lu par C:\DicteeLab\depot\recuperer_depot.py.
   const morceau = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv(0), additionalData: aad }, cleFichier, contenu);
   const manifeste = octets.encode(JSON.stringify({ p: "Retours-dictee/retour-" + horo + ".json", s: contenu.length, t: maintenant.getTime() }));
   const m = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv(0xffffffff), additionalData: octets.encode("NVD1M") }, cleFichier, manifeste);

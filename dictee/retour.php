@@ -11,7 +11,7 @@ require_once __DIR__ . '/lib/base.php';
 
 const NV_RETOUR_MAX = 65536;
 const NV_RETOUR_PAR_JOUR = 20;
-const NV_DEPOT_CHUNK = 4 * 1024 * 1024; // même valeur que depot/api.php (taille annoncée à CHX)
+const NV_DEPOT_CHUNK = 4 * 1024 * 1024; // taille de morceau attendue par recuperer_depot.py sur CHX
 
 nv_headers("default-src 'none'; frame-ancestors 'none'");
 header('Content-Type: application/json; charset=utf-8');

@@ -7,7 +7,7 @@
 declare(strict_types=1);
 const NV_APP = 'dictee';
 require_once __DIR__ . '/lib/base.php';
-require_once __DIR__ . '/../depot/cle.php'; // clé PUBLIQUE de CHX, pour chiffrer la fiche de retour
+require_once __DIR__ . '/lib/cle_chx.php'; // clé PUBLIQUE de CHX, pour chiffrer la fiche de retour
 
 if (!nv_https() && !nv_dev()) {
     header('Location: https://' . ($_SERVER['HTTP_HOST'] ?? 'nidervoice.com') . '/dictee/', true, 301);
