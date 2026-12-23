@@ -12,6 +12,15 @@ Options -Indexes
   RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # ====== NiderVoice devient NOLVOR (23/12/2026) ======
+  # Les pages publiques renvoient vers la même page de nolvor.com (redirection permanente).
+  # Restent servis ici, sans changement : /licence/, /dictee/, /espace/, /depot/, /assets/ et les fichiers de la racine
+  # (les données de la dictée sont liées à cette adresse dans le navigateur de chaque utilisateur).
+  RewriteRule ^(index\.html)?$ https://nolvor.com/ [R=301,L]
+  RewriteRule ^securite/docs/nidervoice-(.+)$ https://nolvor.com/securite/docs/nolvor-$1 [R=301,L]
+  RewriteRule ^(confidentialite|contact|deploiement|entreprise|mentions-legales|modeles|questions|secteurs|securite)(/.*)?$ https://nolvor.com/$1$2 [R=301,L]
+  RewriteRule ^archives(/.*)?$ https://nolvor.com/ [R=301,L]
 </IfModule>
 
 # Compression des fichiers texte
