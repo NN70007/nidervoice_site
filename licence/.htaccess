@@ -5,6 +5,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^(lib|donnees)(/|$) - [F,L]
+  # NiderVoice devient NOLVOR : tout ce dossier renvoie vers nolvor.com (308 pour l'API : la méthode POST est conservée)
+  RewriteRule ^api\.php$ https://nolvor.com/licence/api.php [R=308,L]
+  RewriteRule ^(.*)$ https://nolvor.com/licence/$1 [R=301,L]
 </IfModule>
 <FilesMatch "\.(sqlite|json|mmdb|txt|lock|tmp|gz|md)$">
   Require all denied

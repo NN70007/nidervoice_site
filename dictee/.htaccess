@@ -3,6 +3,8 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^lib(/|$) - [F,L]
+  # NiderVoice devient NOLVOR : tout ce dossier renvoie vers nolvor.com
+  RewriteRule ^(.*)$ https://nolvor.com/dictee/$1 [R=301,L]
 </IfModule>
 <FilesMatch "\.(sqlite|json|txt|md|bin|map)$">
   Require all denied
