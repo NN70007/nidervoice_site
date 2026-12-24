@@ -24,10 +24,12 @@
 
 /* ======================= Réglages ======================= */
 var CONFIG = {
-  VERSION: '2026-12-24a',
+  VERSION: '2026-12-24b',
   // Adresses qui reçoivent tous les droits au premier lancement de « installer ».
   ADMINS_INITIAUX: ['jb@niedercorn.com'],
   NOM_ADMIN_INITIAL: 'Jean-Baptiste Niedercorn',
+  // Nom du site : s'il est renseigné ici, il passe avant la propriété SITE_NOM (e-mails, feuille, sauvegardes).
+  NOM_SITE: 'NOLVOR',
   NOM_SITE_DEFAUT: 'NOLVOR',
   FUSEAU: 'Europe/Luxembourg',
   SESSION_JOURS: 30,
@@ -58,6 +60,7 @@ var ONGLETS = {
 
 /* ======================= Points d'entrée ======================= */
 function doGet() {
+  appliquerNom_();
   return json_({ ok: true, version: CONFIG.VERSION });
 }
 
@@ -169,6 +172,7 @@ function nettoyerSessions() {
    copie Excel de la feuille privée dans le dossier Drive « Sauvegardes – <Nom du site> », SAUV_JOURS jours conservés.
    Les propriétés du script (clés, sessions) ne sont jamais sauvegardées. En cas d'échec, un e-mail prévient le propriétaire. */
 function sauvegarderEspace() {
+  appliquerNom_();
   var nomSite = nomSite_();
   var prefixe = nomSite + ' - Base - ';
   try {
@@ -559,7 +563,30 @@ function verrou_(fn) {
 
 /* ======================= Divers ======================= */
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
-function nomSite_() { return texte_(prop_('SITE_NOM'), 80) || CONFIG.NOM_SITE_DEFAUT; }
+function nomSite_() { return CONFIG.NOM_SITE || texte_(prop_('SITE_NOM'), 80) || CONFIG.NOM_SITE_DEFAUT; }
+/* Met le nom du site partout où il est écrit côté Google (propriété, feuille privée, dossier et fichiers de sauvegarde).
+   Ne fait le travail qu'une fois par nom ; une erreur ici ne bloque jamais le reste. */
+function appliquerNom_() {
+  try {
+    var nom = nomSite_(), props = PropertiesService.getScriptProperties();
+    if (props.getProperty('NOM_APPLIQUE') === nom) return;
+    props.setProperty('SITE_NOM', nom);
+    try { classeur_(false).rename(nom + ' – Base (privée)'); } catch (e1) { /* feuille pas encore installée */ }
+    var id = props.getProperty('SAUV_DOSSIER_ID');
+    if (id) {
+      try {
+        var d = DriveApp.getFolderById(id), prefixe = nom + ' - Base - ', it = d.getFiles();
+        d.setName('Sauvegardes – ' + nom);
+        while (it.hasNext()) {
+          var f = it.next(), m = /( - Base - \d{4}-\d{2}-\d{2}\.xlsx)$/.exec(f.getName());
+          if (m && f.getName().indexOf(prefixe) !== 0) f.setName(nom + m[1]);
+        }
+      } catch (e2) { /* dossier absent : il sera recréé au bon nom */ }
+    }
+    props.setProperty('NOM_APPLIQUE', nom);
+    journal_('installation', 'nom', 'Nom du site appliqué : ' + nom);
+  } catch (e) { /* sans gravité */ }
+}
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function refus_(msg, code) { var e = new Error(msg); e.public = true; e.code = code; return e; }
 function norm_(s) { return String(s || '').trim().toLowerCase(); }
