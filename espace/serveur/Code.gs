@@ -8,8 +8,8 @@
  *
  * Ce fichier ne contient AUCUNE donnée ni AUCUNE clé : il peut être publié sans risque et sert tel quel
  * à plusieurs sites. Ce qui change d'un site à l'autre est rangé dans les Propriétés du script :
- *   SITE_NOM          nom du site (e-mails, sauvegardes)            ex. NiderVoice
- *   GITHUB_REPO       dépôt du site                                ex. NN70007/nidervoice_site
+ *   SITE_NOM          nom du site (e-mails, sauvegardes)            ex. NOLVOR
+ *   GITHUB_REPO       dépôt du site                                ex. NN70007/nolvor_site
  *   GITHUB_TOKEN      jeton GitHub « fine-grained » limité à ce dépôt (Contents : lecture et écriture)
  *   GOOGLE_CLIENT_ID  identifiant OAuth du bouton « Se connecter avec Google » (facultatif)
  *
@@ -24,11 +24,11 @@
 
 /* ======================= Réglages ======================= */
 var CONFIG = {
-  VERSION: '2026-11-25a',
+  VERSION: '2026-12-24a',
   // Adresses qui reçoivent tous les droits au premier lancement de « installer ».
   ADMINS_INITIAUX: ['jb@niedercorn.com'],
   NOM_ADMIN_INITIAL: 'Jean-Baptiste Niedercorn',
-  NOM_SITE_DEFAUT: 'Nouveau site',
+  NOM_SITE_DEFAUT: 'NOLVOR',
   FUSEAU: 'Europe/Luxembourg',
   SESSION_JOURS: 30,
   CODE_MINUTES: 10,
@@ -41,11 +41,11 @@ var CONFIG = {
   ARTICLES_MAX: 1000,
   IMAGE_MAX_OCTETS: 6 * 1024 * 1024,
   // Formulaire de contact public
-  CONTACT_DEST: 'contact@nidervoice.com',
+  CONTACT_DEST: 'contact@nolvor.com',
   // Toutes les demandes vont au distributeur exclusif, sauf les signalements de vulnérabilité (équipe technique)
   CONTACT_DEST_DISTRIBUTEUR: 'contact@gokyo.lu',
   CONTACT_NOM_DISTRIBUTEUR: 'GOKYO S.à r.l.-S',
-  CONTACT_DEST_SECURITE: 'contact@niderlabs.com',
+  CONTACT_DEST_SECURITE: 'contact@nolvor.com',
   CONTACT_PAR_HEURE: 20,
   CONTACT_CHAMPS: { Organisation: 'organisation', Fonction: 'fonction', Objet: 'objet' }
 };
